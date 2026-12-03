@@ -838,7 +838,9 @@ export default function MainLanding() {
                 <div className={styles.songbookHeading}>
                   <span>SONGBOOK · LIBRARY</span>
                   <h1>노래책</h1>
-                  <p>방송에서 함께 부른 노래들을 모아두었어요.</p>
+                  <p>
+                    방송에서 함께 부른 노래들을 모아두었어요. 앨범 표지는 검색 결과에 따라 제대로 표시되지 않을 수 있어요. 더 정확하게 찾을 수 있도록 계속 개선하고 있어요.
+                  </p>
                 </div>
                 <div className={styles.songbookTools}>
                   <label className={styles.songbookSearch}>

@@ -10,11 +10,6 @@ function normalize(value) {
     .replace(/[^\p{L}\p{N}]/gu, "");
 }
 
-const SEARCH_ALIASES = new Map([
-  [normalize("넬"), ["NELL"]],
-  [normalize("기억을 걷는 시간"), ["The Time of Walking On Remembrance"]],
-]);
-
 function searchVariants(value) {
   const source = String(value || "").trim();
   const withoutParentheses = source.replace(/\([^)]*\)|（[^）]*）/g, " ").trim();
@@ -22,8 +17,7 @@ function searchVariants(value) {
     .map((match) => match[1] || match[2])
     .filter(Boolean);
   const primaryArtist = source.split(/\s+(?:feat\.?|ft\.?|featuring)\s+/i)[0].trim();
-  const aliases = SEARCH_ALIASES.get(normalize(source)) || [];
-  return [...new Set([withoutParentheses, primaryArtist, ...parenthetical, ...aliases, source].filter(Boolean))];
+  return [...new Set([withoutParentheses, ...parenthetical, primaryArtist, source].filter(Boolean))];
 }
 
 function matchScore(result, artist, title) {
@@ -42,7 +36,7 @@ function matchScore(result, artist, title) {
     return foundArtist.includes(expected) || expected.includes(foundArtist) ? 3 : 0;
   }));
 
-  return titleScore && artistScore ? titleScore + artistScore : 0;
+  return titleScore + artistScore;
 }
 
 export async function GET(request) {
@@ -55,29 +49,25 @@ export async function GET(request) {
   }
 
   try {
-    // Apple Music may return Korean tracks with romanized or translated metadata.
-    // Remove explanatory text in parentheses first (for example, romanization
-    // or a Korean reading), then keep the exact row as a secondary query.
+    // Try the clean artist/title pair, then combinations of parenthetical
+    // readings such as Korean/English titles before the full original values.
     const artistVariants = searchVariants(artist);
     const titleVariants = searchVariants(title);
-    const cleanArtist = artistVariants[0] || artist;
-    const cleanTitle = titleVariants[0] || title;
-    const searchTerms = [
-      `${cleanArtist} ${cleanTitle}`,
-      `${artist} ${title}`,
-      ...artistVariants.slice(1, 3).flatMap((artistVariant) =>
-        titleVariants.slice(0, 2).map((titleVariant) => `${artistVariant} ${titleVariant}`),
-      ),
-      ...titleVariants.slice(1, 3).map((titleVariant) => `${cleanArtist} ${titleVariant}`),
+    const combinationOrder = [
+      [0, 0], [1, 1], [0, 1], [1, 0], [0, 2], [2, 0], [1, 2], [2, 1], [2, 2],
     ];
-    const uniqueTerms = [...new Set(searchTerms.map((term) => term.trim()).filter(Boolean))].slice(0, 4);
-    const results = new Map();
-    let rankedFallback = null;
+    const searchTerms = combinationOrder
+      .filter(([artistIndex, titleIndex]) => artistVariants[artistIndex] && titleVariants[titleIndex])
+      .map(([artistIndex, titleIndex]) => `${artistVariants[artistIndex]} ${titleVariants[titleIndex]}`);
+    searchTerms.push(`${artist} ${title}`);
+    const uniqueTerms = [...new Set(searchTerms.map((term) => term.trim()).filter(Boolean))].slice(0, 5);
+    const candidates = new Map();
+    let queryIndex = 0;
 
-    // A small number of targeted catalog requests avoids bursts that trigger
-    // iTunes 403/429 responses, which previously aborted the entire lookup.
+    // Continue after throttled or failed queries, and retain candidates from
+    // every successful language/market variant.
     for (const country of ["US", "JP"]) {
-      for (const [index, term] of uniqueTerms.entries()) {
+      for (const term of uniqueTerms) {
         const params = new URLSearchParams({ term, entity: "song", country, limit: "25" });
         let response;
         try {
@@ -91,19 +81,53 @@ export async function GET(request) {
         if (!response.ok) continue;
         const data = await response.json();
         const items = (data.results || []).filter((item) => item.artworkUrl100 && item.trackName && item.artistName);
-        for (const item of items) results.set(item.trackId || item.artworkUrl100, item);
-
-        // The first query contains the clean artist and title. Apple's top
-        // result is useful when its catalog metadata uses another script.
-        if (country === "US" && index === 0) rankedFallback = items[0] || null;
-        if ([...results.values()].some((item) => matchScore(item, artist, title) >= 14)) break;
+        items.forEach((item, rank) => {
+          const key = item.trackId || item.artworkUrl100;
+          const existing = candidates.get(key);
+          const score = matchScore(item, artist, title);
+          candidates.set(key, {
+            item,
+            score: Math.max(existing?.score || 0, score),
+            appearances: (existing?.appearances || 0) + 1,
+            firstQueryIndex: existing?.firstQueryIndex ?? queryIndex,
+            firstQueryRank: existing?.firstQueryRank ?? rank,
+          });
+        });
+        queryIndex += 1;
+        if ([...candidates.values()].some((candidate) => candidate.score >= 14)) break;
       }
-      if ([...results.values()].some((item) => matchScore(item, artist, title) >= 14)) break;
+      if ([...candidates.values()].some((candidate) => candidate.score >= 14)) break;
     }
 
-    const bestMatch = [...results.values()]
-      .sort((first, second) => matchScore(second, artist, title) - matchScore(first, artist, title))[0];
-    const result = bestMatch && matchScore(bestMatch, artist, title) >= 9 ? bestMatch : rankedFallback;
+    const candidateList = [...candidates.values()];
+    const bestMatch = candidateList
+      .filter((candidate) => candidate.score >= 14)
+      .sort((first, second) =>
+        second.score - first.score ||
+        first.firstQueryIndex - second.firstQueryIndex ||
+        first.firstQueryRank - second.firstQueryRank,
+      )[0];
+    const bestAppleRankedResult = candidateList.sort((first, second) =>
+      first.firstQueryIndex - second.firstQueryIndex ||
+      first.firstQueryRank - second.firstQueryRank ||
+      second.appearances - first.appearances,
+    )[0];
+    const rankedArtistName = normalize(bestAppleRankedResult?.item.artistName);
+    const sameArtistCandidates = rankedArtistName
+      ? candidateList.filter((candidate) =>
+          candidate.firstQueryIndex === bestAppleRankedResult.firstQueryIndex &&
+          candidate.firstQueryRank < 8 &&
+          normalize(candidate.item.artistName) === rankedArtistName,
+        )
+      : [];
+    const canonicalRelease = sameArtistCandidates.sort((first, second) => {
+      const firstReleaseDate = Date.parse(first.item.releaseDate || "") || Number.POSITIVE_INFINITY;
+      const secondReleaseDate = Date.parse(second.item.releaseDate || "") || Number.POSITIVE_INFINITY;
+      return firstReleaseDate - secondReleaseDate ||
+        first.firstQueryIndex - second.firstQueryIndex ||
+        first.firstQueryRank - second.firstQueryRank;
+    })[0];
+    const result = bestMatch?.item || canonicalRelease?.item || bestAppleRankedResult?.item || null;
 
     if (!result) {
       return NextResponse.json({ artwork: null }, { headers: { "Cache-Control": "no-store" } });
