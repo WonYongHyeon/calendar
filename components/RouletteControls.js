@@ -22,11 +22,13 @@ export default function RouletteControls({
   const [expandedItemIds, setExpandedItemIds] = useState(() => new Set());
 
   const items = useRouletteStore((s) => s.items);
+  const sourceMode = useRouletteStore((s) => s.sourceMode);
   const isCollecting = useRouletteStore((s) => s.isCollecting);
   const isSpinning = useRouletteStore((s) => s.isSpinning);
   const settings = useRouletteStore((s) => s.settings);
 
   const setSettings = useRouletteStore((s) => s.setSettings);
+  const setSourceMode = useRouletteStore((s) => s.setSourceMode);
   const toggleCollecting = useRouletteStore((s) => s.toggleCollecting);
   const addManualItem = useRouletteStore((s) => s.addManualItem);
   const adjustItemCount = useRouletteStore((s) => s.adjustItemCount);
@@ -57,24 +59,6 @@ export default function RouletteControls({
     if (!manualLabel.trim()) return;
     addManualItem(manualLabel, 1);
     setManualLabel("");
-  };
-
-  const handlePrintVoters = () => {
-    const rows = items.flatMap((item) =>
-      (item.votersDetail || []).map((v) => ({
-        항목: item.label,
-        닉네임: v.nickname,
-        표수: v.count,
-      })),
-    );
-
-    if (rows.length === 0) {
-      console.log("[투표자 목록] 기록된 채팅 투표자가 없습니다.");
-      return;
-    }
-
-    console.log("[투표자 전체 목록]");
-    console.table(rows);
   };
 
   return (
@@ -130,21 +114,74 @@ export default function RouletteControls({
             }
             className={styles.secondaryBtn}
             style={{
-              background: settings.allowDuplicateUser ? "#10b981" : "#334155",
-              color: "#ffffff",
+              background: settings.allowDuplicateUser ? "#e5f6ee" : "#f0effb",
+              color: settings.allowDuplicateUser ? "#31845e" : "#514e86",
             }}
           >
             {settings.allowDuplicateUser ? "중복 투표: ON" : "중복 투표: OFF"}
           </button>
         </div>
 
+        <div className={styles.sourceModeBlock}>
+          <span className={styles.label}>룰렛 항목 추가 방식</span>
+          <div
+            className={styles.sourceModeSwitch}
+            role="tablist"
+            aria-label="룰렛 항목 추가 방식"
+          >
+            <span
+              className={`${styles.sourceModeIndicator} ${
+                sourceMode === "cheese" ? styles.sourceModeIndicatorCheese : ""
+              }`}
+              aria-hidden="true"
+            />
+            <button
+              type="button"
+              role="tab"
+              aria-selected={sourceMode === "chat"}
+              onClick={() => setSourceMode("chat")}
+              className={`${styles.sourceModeOption} ${
+                sourceMode === "chat" ? styles.sourceModeOptionActive : ""
+              }`}
+            >
+              채팅 전용
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={sourceMode === "cheese"}
+              onClick={() => setSourceMode("cheese")}
+              className={`${styles.sourceModeOption} ${
+                sourceMode === "cheese" ? styles.sourceModeOptionActive : ""
+              }`}
+            >
+              치즈 전용
+            </button>
+          </div>
+          <p className={styles.sourceModeHint}>
+            {sourceMode === "chat"
+              ? `${settings.commandPrefix} 항목으로 채팅 투표를 모아요.`
+              : `치즈 후원 메시지에 ${settings.commandPrefix} 항목을 입력하면 투표로 모아요. 익명 후원은 제외돼요.`}
+          </p>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => toggleCollecting(true)}
+          disabled={connectionStatus !== "CONNECTED" || isCollecting}
+          className={styles.startVoteBtn}
+        >
+          {isCollecting ? "투표 수집 중" : "투표 시작"}
+        </button>
+
         <div className={styles.row}>
           <button
             type="button"
-            onClick={() => toggleCollecting()}
+            onClick={() => toggleCollecting(false)}
+            disabled={!isCollecting}
             className={styles.secondaryBtn}
           >
-            {isCollecting ? "투표 수집 일시정지" : "투표 수집 재개"}
+            투표 수집 일시정지
           </button>
           <button
             type="button"
@@ -155,16 +192,11 @@ export default function RouletteControls({
             전체 초기화
           </button>
         </div>
-
-        <div className={styles.row}>
-          <button
-            type="button"
-            onClick={handlePrintVoters}
-            className={styles.secondaryBtn}
-          >
-            투표자 목록 콘솔 출력
-          </button>
-        </div>
+        {connectionStatus !== "CONNECTED" && (
+          <p className={styles.sourceModeHint}>
+            치지직 채널에 연결하면 투표를 시작할 수 있어요.
+          </p>
+        )}
       </div>
 
       {/* 3. 항목 수동 추가 */}
@@ -187,11 +219,25 @@ export default function RouletteControls({
         <span>총 {totalVotes}표</span>
       </div>
 
-      <ul className={styles.itemList}>
+      <ul
+        key={sourceMode}
+        className={`${styles.itemList} ${
+          sourceMode === "chat" ? styles.itemsEnterFromLeft : styles.itemsEnterFromRight
+        }`}
+      >
         {items.length === 0 ? (
           <li className={styles.emptyItem}>
-            채팅에 <strong>{settings.commandPrefix} 치킨</strong>처럼 입력하면
-            항목이 쌓입니다.
+            {sourceMode === "chat" ? (
+              <>
+                채팅에 <strong>{settings.commandPrefix} 치킨</strong>처럼 입력하면
+                항목이 쌓여요.
+              </>
+            ) : (
+              <>
+                치즈 후원 메시지에 <strong>{settings.commandPrefix} 치킨</strong>처럼
+                입력하면 항목이 쌓여요. 익명 후원은 제외돼요.
+              </>
+            )}
           </li>
         ) : (
           items.map((item) => {

@@ -139,7 +139,7 @@ export default function LoginPage() {
         </form>
 
         <Link href="/" className={styles.backLink}>
-          ← 일정표로 돌아가기
+          ← 메인으로 돌아가기
         </Link>
       </div>
     </main>

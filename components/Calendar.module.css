@@ -3,7 +3,7 @@
 ======================================== */
 
 .calendarContainer {
-  font-family: "Poor Story", system-ui, sans-serif;
+  font-family: inherit;
   width: 100%;
   max-width: 1400px;
   margin: 1rem auto;

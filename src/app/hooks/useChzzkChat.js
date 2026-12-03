@@ -98,12 +98,20 @@ export function useChzzkChat(channelId) {
                   extras = {};
                 }
 
-                // 후원(치즈)·미션·이벤트성 메시지 제외
-                if (
-                  extras?.payAmount ||
-                  extras?.donationType ||
-                  extras?.missionDonationType
-                ) {
+                const uid = profile.userIdHash || chat.uid || "";
+                const nickname = profile.nickname || "";
+                const isCheeseDonation =
+                  Number(extras?.payAmount || 0) > 0 ||
+                  Boolean(extras?.donationType);
+                const cleanMsg =
+                  typeof chat.msg === "string" ? chat.msg.trim() : "";
+
+                if (extras?.missionDonationType) {
+                  continue;
+                }
+
+                if (isCheeseDonation) {
+                  processChatMessage(uid, nickname, cleanMsg, "cheese");
                   continue;
                 }
 
@@ -113,18 +121,15 @@ export function useChzzkChat(channelId) {
                   continue;
                 }
 
-                const cleanMsg =
-                  typeof chat.msg === "string" ? chat.msg.trim() : "";
                 if (!cleanMsg) continue;
 
-                const uid = profile.userIdHash || chat.uid || "";
-                const nickname = profile.nickname || "시청자";
+                const chatNickname = nickname || "시청자";
 
                 console.log(
-                  `[채팅 수신] ${nickname || "시청자"} -> "${cleanMsg}"`,
+                  `[채팅 수신] ${chatNickname} -> "${cleanMsg}"`,
                 );
 
-                processChatMessage(uid, nickname, cleanMsg);
+                processChatMessage(uid, chatNickname, cleanMsg);
               }
             }
           } catch {

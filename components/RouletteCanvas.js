@@ -5,14 +5,14 @@ import { useRouletteStore } from "../src/app/store/useRouletteStore";
 import styles from "./Roulette.module.css";
 
 const PALETTE = [
-  "#4F46E5",
-  "#0EA5E9",
-  "#10B981",
-  "#F59E0B",
-  "#EF4444",
-  "#8B5CF6",
-  "#EC4899",
-  "#14B8A6",
+  "#cbc9f6",
+  "#bfe3f2",
+  "#c7eadb",
+  "#f8e2b8",
+  "#f5cfd6",
+  "#dfd0f2",
+  "#f2cfe4",
+  "#c8e8e5",
 ];
 
 function easeOutQuint(t) {
@@ -60,7 +60,7 @@ export default function RouletteCanvas() {
         ctx.strokeStyle = "rgba(148, 163, 184, 0.45)";
         ctx.stroke();
 
-        ctx.fillStyle = "#94a3b8";
+        ctx.fillStyle = "#85839b";
         ctx.font = "600 18px sans-serif";
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
@@ -90,7 +90,7 @@ export default function RouletteCanvas() {
         ctx.rotate(midAngle);
         ctx.textAlign = "right";
         ctx.textBaseline = "middle";
-        ctx.fillStyle = "#ffffff";
+        ctx.fillStyle = "#393750";
         ctx.font = "700 15px sans-serif";
 
         const pct = Math.round((item.count / totalVotes) * 100);
@@ -104,7 +104,7 @@ export default function RouletteCanvas() {
 
       ctx.beginPath();
       ctx.arc(cx, cy, 24, 0, Math.PI * 2);
-      ctx.fillStyle = "#0f172a";
+      ctx.fillStyle = "#f8f7ff";
       ctx.fill();
       ctx.lineWidth = 3;
       ctx.strokeStyle = "#ffffff";
@@ -214,9 +214,22 @@ export default function RouletteCanvas() {
 
     chargeIntervalRef.current = window.setInterval(() => {
       const elapsed = performance.now() - chargeStartRef.current;
-      const nextPower = Math.min(100, Math.round(10 + (elapsed / 1200) * 90));
-      powerRef.current = nextPower;
-      setPower(nextPower);
+      const initialRampDuration = 2000;
+      const cycleDuration = 4000;
+      let nextPower;
+
+      if (elapsed <= initialRampDuration) {
+        nextPower = 10 + (elapsed / initialRampDuration) * 90;
+      } else {
+        const cyclePosition = (elapsed - initialRampDuration) % cycleDuration;
+        nextPower = cyclePosition <= cycleDuration / 2
+          ? 100 - (cyclePosition / (cycleDuration / 2)) * 100
+          : ((cyclePosition - cycleDuration / 2) / (cycleDuration / 2)) * 100;
+      }
+
+      const roundedPower = Math.round(nextPower);
+      powerRef.current = roundedPower;
+      setPower(roundedPower);
     }, 30);
   }, [isSpinning, items.length, totalVotes, clearChargeTimer]);
 
@@ -235,7 +248,7 @@ export default function RouletteCanvas() {
   const isDisabled = isSpinning || items.length === 0 || totalVotes <= 0;
 
   const gaugeColor =
-    power >= 75 ? "#ef4444" : power >= 40 ? "#f59e0b" : "#10b981";
+    power >= 75 ? "#d9879a" : power >= 40 ? "#d5ae61" : "#817cd1";
 
   return (
     <div className={styles.wheelSection}>
@@ -255,10 +268,10 @@ export default function RouletteCanvas() {
         style={{
           width: "220px",
           height: "10px",
-          background: "#1e293b",
+          background: "#ecebf5",
           borderRadius: "999px",
           overflow: "hidden",
-          border: "1px solid #334155",
+          border: "1px solid #deddec",
         }}
         aria-label="회전 강도 게이지"
       >
