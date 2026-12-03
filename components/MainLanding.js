@@ -241,11 +241,14 @@ export default function MainLanding() {
     const fetchLive = async () => {
       try {
         const res = await fetch("/api/chzzk/live", { cache: "no-store" });
-        if (!res.ok) return;
+        if (!res.ok) {
+          if (active) setLive({ isLive: false, status: "unavailable" });
+          return;
+        }
         const data = await res.json();
         if (active) setLive(data);
       } catch {
-        // 일시적 오류 시 기존 상태 유지
+        if (active) setLive({ isLive: false, status: "unavailable" });
       }
     };
     fetchLive();
@@ -504,9 +507,11 @@ export default function MainLanding() {
                 className={`${styles.liveStatus} ${
                   live === null
                     ? styles.liveStatusPending
-                    : live.isLive
-                      ? styles.liveStatusOn
-                      : styles.liveStatusOff
+                    : live.status === "unavailable"
+                      ? styles.liveStatusPending
+                      : live.isLive
+                        ? styles.liveStatusOn
+                        : styles.liveStatusOff
                 }`}
                 aria-live="polite"
               >
@@ -514,9 +519,11 @@ export default function MainLanding() {
                 <span>
                   {live === null
                     ? "방송 상태 확인 중"
-                    : live.isLive
-                      ? "현재 방송 중이에요"
-                      : "현재 방송 중이 아니에요"}
+                    : live.status === "unavailable"
+                      ? "방송 상태를 확인할 수 없어요"
+                      : live.isLive
+                        ? "현재 방송 중이에요"
+                        : "현재 방송 중이 아니에요"}
                 </span>
               </div>
 

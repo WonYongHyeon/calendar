@@ -1,15 +1,43 @@
 import { NextResponse } from "next/server";
+import { getCloudflareContext } from "@opennextjs/cloudflare";
 
-const CHANNEL_ID = process.env.LIVE_CHECK?.trim() || "";
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
 const CACHE_TTL_MS = 30_000;
 
 let cachedPayload = null;
 let cachedAt = 0;
+let cachedChannelId = "";
+
+function getChannelId() {
+  try {
+    const runtimeChannelId = getCloudflareContext().env?.LIVE_CHECK?.trim();
+    if (runtimeChannelId) return runtimeChannelId;
+  } catch {
+    // Local Next.js development uses .env.local instead of Cloudflare bindings.
+  }
+
+  try {
+    return typeof process !== "undefined" ? process.env?.LIVE_CHECK?.trim() || "" : "";
+  } catch {
+    return "";
+  }
+}
 
 export async function GET() {
   const now = Date.now();
+  const channelId = getChannelId();
 
-  if (cachedPayload && now - cachedAt < CACHE_TTL_MS) {
+  if (!channelId) {
+    console.error("LIVE_CHECK is not configured for this runtime.");
+    return NextResponse.json(
+      { error: "방송 채널 설정을 확인해 주세요.", status: "unavailable" },
+      { status: 503, headers: { "Cache-Control": "no-store" } },
+    );
+  }
+
+  if (cachedPayload && cachedChannelId === channelId && now - cachedAt < CACHE_TTL_MS) {
     return NextResponse.json(cachedPayload, {
       headers: {
         "Cache-Control": "public, s-maxage=30, stale-while-revalidate=30",
@@ -17,18 +45,9 @@ export async function GET() {
     });
   }
 
-  if (!CHANNEL_ID) {
-    return NextResponse.json({
-      isLive: false,
-      liveTitle: null,
-      concurrentUserCount: 0,
-      updatedAt: new Date(now).toISOString(),
-    });
-  }
-
   try {
     const res = await fetch(
-      `https://api.chzzk.naver.com/service/v2/channels/${CHANNEL_ID}/live-detail`,
+      `https://api.chzzk.naver.com/service/v2/channels/${channelId}/live-detail`,
       {
         headers: {
           "User-Agent":
@@ -56,22 +75,22 @@ export async function GET() {
       updatedAt: new Date(now).toISOString(),
     };
     cachedAt = now;
+    cachedChannelId = channelId;
 
     return NextResponse.json(cachedPayload, {
       headers: {
         "Cache-Control": "public, s-maxage=30, stale-while-revalidate=30",
       },
     });
-  } catch {
-    if (cachedPayload) {
+  } catch (error) {
+    console.error("Chzzk live status request failed:", error);
+    if (cachedPayload && cachedChannelId === channelId) {
       return NextResponse.json(cachedPayload);
     }
 
-    return NextResponse.json({
-      isLive: false,
-      liveTitle: null,
-      concurrentUserCount: 0,
-      updatedAt: new Date(now).toISOString(),
-    });
+    return NextResponse.json(
+      { error: "방송 상태를 불러오지 못했어요.", status: "unavailable" },
+      { status: 502, headers: { "Cache-Control": "no-store" } },
+    );
   }
 }

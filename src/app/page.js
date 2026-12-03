@@ -1,7 +1,7 @@
 import MainLanding from "../../components/MainLanding";
 
 export const metadata = {
-  title: "메인 | 방송 일정",
+  title: "해블린 캘린더",
 };
 
 export default function MainPage() {
