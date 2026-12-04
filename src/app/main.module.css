@@ -1247,6 +1247,57 @@
   border-left: 2px solid #dfe3f4;
 }
 
+.songbookSheetLink {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-top: 22px;
+  padding: 13px 15px;
+  border: 1px solid #e5e8f6;
+  border-radius: 14px;
+  color: #555f9f;
+  background: linear-gradient(110deg, #f7f8ff, #fffafd);
+  text-decoration: none;
+  transition: border-color 160ms ease, transform 160ms ease, box-shadow 160ms ease;
+}
+
+.songbookSheetLink:hover {
+  transform: translateY(-1px);
+  border-color: #cbd1f0;
+  box-shadow: 0 8px 20px rgba(63, 71, 126, 0.08);
+}
+
+.songbookSheetLink > span:first-child {
+  display: grid;
+  gap: 4px;
+}
+
+.songbookSheetLink strong {
+  color: #4f5ca3;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.songbookSheetLink small {
+  color: #858ba3;
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.songbookSheetArrow {
+  display: grid;
+  width: 28px;
+  height: 28px;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 50%;
+  color: #6875b8;
+  background: #eaedfc;
+  font-size: 14px;
+}
+
 .songbookAdminHeading {
   margin-bottom: 20px;
 }

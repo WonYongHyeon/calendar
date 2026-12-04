@@ -820,13 +820,6 @@ export default function MainLanding() {
                 <aside className={styles.songbookAdminPane} aria-label="노래 등록">
                   {songbookSelectedSong && songbookPanelView === "detail" ? (
                     <div className={styles.songbookDetailPane}>
-                      {admin && (
-                        <div className={styles.songbookAdminHeading}>
-                          <span>ADMIN</span>
-                          <h2>표지 관리</h2>
-                          <p>이미지 주소는 Google 시트에서 수정해 주세요.</p>
-                        </div>
-                      )}
                       <div className={styles.songbookCoverShell}>
                         {songbookSelectedSong.imageUrl ? (
                           <img src={songbookSelectedSong.imageUrl} alt={`${songbookSelectedSong.title} 앨범 표지`} />
@@ -838,6 +831,20 @@ export default function MainLanding() {
                       <h2>{songbookSelectedSong.title}</h2>
                       <p className={styles.songbookDetailArtist}>{songbookSelectedSong.artist}</p>
                       {songbookSelectedSong.note && <p className={styles.songbookDetailNote}>{songbookSelectedSong.note}</p>}
+                      {admin && (
+                        <a
+                          className={styles.songbookSheetLink}
+                          href="https://docs.google.com/spreadsheets/d/1CjI4G-rBRz6ZTvuIDSq0YiPO_s7CCC8-00uTbJ65Bc4/edit?gid=0#gid=0"
+                          target="_blank"
+                          rel="noreferrer"
+                        >
+                          <span>
+                            <strong>표지 바꾸기</strong>
+                            <small>노래책 시트에서 이미지 주소를 수정해요.</small>
+                          </span>
+                          <span className={styles.songbookSheetArrow} aria-hidden="true">↗</span>
+                        </a>
+                      )}
                     </div>
                   ) : admin ? (
                     <div className={styles.songbookAdminHeading}>
