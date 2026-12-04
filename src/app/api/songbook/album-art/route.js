@@ -62,6 +62,8 @@ export async function GET(request) {
     searchTerms.push(`${artist} ${title}`);
     const uniqueTerms = [...new Set(searchTerms.map((term) => term.trim()).filter(Boolean))].slice(0, 5);
     const candidates = new Map();
+    const upstreamStatuses = [];
+    let upstreamFetchFailures = 0;
     let queryIndex = 0;
 
     // Continue after throttled or failed queries, and retain candidates from
@@ -72,13 +74,22 @@ export async function GET(request) {
         let response;
         try {
           response = await fetch(`https://itunes.apple.com/search?${params}`, {
+            headers: {
+              "User-Agent":
+                "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+              Accept: "application/json",
+            },
             next: { revalidate: 86400 },
             signal: AbortSignal.timeout(10000),
           });
         } catch {
+          upstreamFetchFailures += 1;
           continue;
         }
-        if (!response.ok) continue;
+        if (!response.ok) {
+          upstreamStatuses.push(response.status);
+          continue;
+        }
         const data = await response.json();
         const items = (data.results || []).filter((item) => item.artworkUrl100 && item.trackName && item.artistName);
         items.forEach((item, rank) => {
@@ -130,6 +141,13 @@ export async function GET(request) {
     const result = bestMatch?.item || canonicalRelease?.item || bestAppleRankedResult?.item || null;
 
     if (!result) {
+      if ((upstreamStatuses.length > 0 || upstreamFetchFailures > 0) && candidates.size === 0) {
+        console.error("iTunes search failed:", { upstreamStatuses, upstreamFetchFailures });
+        return NextResponse.json(
+          { error: "앨범 표지 검색 서비스에 연결하지 못했어요. 잠시 후 다시 시도해 주세요." },
+          { status: 502, headers: { "Cache-Control": "no-store" } },
+        );
+      }
       return NextResponse.json({ artwork: null }, { headers: { "Cache-Control": "no-store" } });
     }
 
