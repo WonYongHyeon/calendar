@@ -87,22 +87,9 @@ export default function MainLanding() {
   const [songbookCategory, setSongbookCategory] = useState("전체");
   const [songbookSelectedSong, setSongbookSelectedSong] = useState(null);
   const [songbookPanelView, setSongbookPanelView] = useState("form");
-  const [songbookArtwork, setSongbookArtwork] = useState(null);
-  const [songbookArtworkLoading, setSongbookArtworkLoading] = useState(false);
-  const [songbookArtworkError, setSongbookArtworkError] = useState("");
-  const [songbookForm, setSongbookForm] = useState({
-    category: "",
-    artist: "",
-    title: "",
-    note: "",
-  });
-  const [songbookFormArtwork, setSongbookFormArtwork] = useState(null);
-  const [songbookFormArtworkLoading, setSongbookFormArtworkLoading] = useState(false);
-  const [songbookFormArtworkError, setSongbookFormArtworkError] = useState("");
-  const [songbookArtworkConfirmed, setSongbookArtworkConfirmed] = useState(false);
-  const [songbookNoArtworkConfirmed, setSongbookNoArtworkConfirmed] = useState(false);
-  const songbookArtworkCache = useRef(new Map());
-  const songbookArtworkRequest = useRef(0);
+  const [songbookImageUrl, setSongbookImageUrl] = useState("");
+  const [songbookImageSaving, setSongbookImageSaving] = useState(false);
+  const [songbookImageError, setSongbookImageError] = useState("");
   const [privacyOpen, setPrivacyOpen] = useState(false);
   const [galleryFormOpen, setGalleryFormOpen] = useState(false);
   const [gallerySaving, setGallerySaving] = useState(false);
@@ -318,74 +305,39 @@ export default function MainLanding() {
     }
   }
 
-  async function handleSongbookSelect(song) {
+  function handleSongbookSelect(song) {
     setSongbookSelectedSong(song);
     setSongbookPanelView("detail");
-    setSongbookArtwork(null);
-    setSongbookArtworkError("");
-    const requestId = songbookArtworkRequest.current + 1;
-    songbookArtworkRequest.current = requestId;
-    const cacheKey = `${song.artist}::${song.title}`.toLowerCase();
-    if (songbookArtworkCache.current.has(cacheKey)) {
-      setSongbookArtwork(songbookArtworkCache.current.get(cacheKey));
-      setSongbookArtworkLoading(false);
-      return;
-    }
-
-    setSongbookArtworkLoading(true);
-    try {
-      const params = new URLSearchParams({ artist: song.artist, title: song.title });
-      const response = await fetch(`/api/songbook/album-art?${params}`, { cache: "no-store" });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.error || "앨범 표지를 불러오지 못했어요.");
-      if (data.artwork) songbookArtworkCache.current.set(cacheKey, data.artwork);
-      if (songbookArtworkRequest.current === requestId) {
-        setSongbookArtwork(data.artwork || null);
-      }
-    } catch (error) {
-      if (songbookArtworkRequest.current === requestId) {
-        setSongbookArtworkError(error.message || "앨범 표지를 찾지 못했어요.");
-      }
-    } finally {
-      if (songbookArtworkRequest.current === requestId) {
-        setSongbookArtworkLoading(false);
-      }
-    }
+    setSongbookImageUrl(song.imageUrl || "");
+    setSongbookImageError("");
   }
 
-  function updateSongbookForm(field, value) {
-    setSongbookForm((current) => ({ ...current, [field]: value }));
-    if (field === "artist" || field === "title") {
-      setSongbookFormArtwork(null);
-      setSongbookFormArtworkError("");
-      setSongbookArtworkConfirmed(false);
-      setSongbookNoArtworkConfirmed(false);
-    }
-  }
-
-  async function handleSongbookArtworkPreview() {
-    const artist = songbookForm.artist.trim();
-    const title = songbookForm.title.trim();
-    if (!artist || !title) {
-      setSongbookFormArtworkError("가수와 제목을 먼저 입력해 주세요.");
-      return;
-    }
-
-    setSongbookFormArtworkLoading(true);
-    setSongbookFormArtwork(null);
-    setSongbookFormArtworkError("");
-    setSongbookArtworkConfirmed(false);
-    setSongbookNoArtworkConfirmed(false);
+  async function handleSongbookImageSave(event) {
+    event.preventDefault();
+    if (!songbookSelectedSong || songbookImageSaving) return;
+    setSongbookImageSaving(true);
+    setSongbookImageError("");
     try {
-      const params = new URLSearchParams({ artist, title });
-      const response = await fetch(`/api/songbook/album-art?${params}`, { cache: "no-store" });
+      const response = await fetch("/api/songbook", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          artist: songbookSelectedSong.artist,
+          title: songbookSelectedSong.title,
+          imageUrl: songbookImageUrl,
+        }),
+      });
       const data = await response.json();
-      if (!response.ok) throw new Error(data.error || "앨범 표지를 확인하지 못했어요.");
-      setSongbookFormArtwork(data.artwork || { notFound: true });
+      if (!response.ok) throw new Error(data.error || "표지 주소를 저장하지 못했어요.");
+      const updated = { ...songbookSelectedSong, imageUrl: data.artwork?.image_url || "" };
+      setSongbookSelectedSong(updated);
+      setSongbookSongs((current) => current.map((song) =>
+        song.artist === updated.artist && song.title === updated.title ? updated : song,
+      ));
     } catch (error) {
-      setSongbookFormArtworkError(error.message || "앨범 표지를 확인하지 못했어요.");
+      setSongbookImageError(error.message || "표지 주소를 저장하지 못했어요.");
     } finally {
-      setSongbookFormArtworkLoading(false);
+      setSongbookImageSaving(false);
     }
   }
 
@@ -846,7 +798,7 @@ export default function MainLanding() {
                   <span>SONGBOOK · LIBRARY</span>
                   <h1>노래책</h1>
                   <p>
-                    방송에서 함께 부른 노래들을 모아두었어요. 앨범 표지는 검색 결과에 따라 제대로 표시되지 않을 수 있어요. 더 정확하게 찾을 수 있도록 계속 개선하고 있어요.
+                    방송에서 함께 부른 노래들을 모아두었어요. 표지는 관리자가 곡마다 이미지 주소를 등록해요.
                   </p>
                 </div>
                 <div className={styles.songbookTools}>
@@ -903,123 +855,55 @@ export default function MainLanding() {
                   {songbookSelectedSong && songbookPanelView === "detail" ? (
                     <div className={styles.songbookDetailPane}>
                       {admin && (
-                        <button className={styles.songbookPanelBack} type="button" onClick={() => setSongbookPanelView("form")}>
-                          ← 곡 등록으로 돌아가기
-                        </button>
+                        <div className={styles.songbookAdminHeading}>
+                          <span>ADMIN</span>
+                          <h2>표지 등록</h2>
+                        </div>
                       )}
                       <div className={styles.songbookCoverShell}>
-                        {songbookArtworkLoading ? (
-                          <span>앨범 표지를 찾고 있어요.</span>
-                        ) : songbookArtwork?.artworkUrl ? (
-                          <img src={songbookArtwork.artworkUrl} alt={`${songbookArtwork.album || songbookSelectedSong.title} 앨범 표지`} />
+                        {songbookSelectedSong.imageUrl ? (
+                          <img src={songbookSelectedSong.imageUrl} alt={`${songbookSelectedSong.title} 앨범 표지`} />
                         ) : (
-                          <span>{songbookArtworkError || "앨범 표지를 찾지 못했어요."}</span>
+                          <span>등록된 앨범 표지가 없어요.</span>
                         )}
                       </div>
                       <span className={styles.songbookDetailCategory}>{songbookSelectedSong.category}</span>
                       <h2>{songbookSelectedSong.title}</h2>
                       <p className={styles.songbookDetailArtist}>{songbookSelectedSong.artist}</p>
                       {songbookSelectedSong.note && <p className={styles.songbookDetailNote}>{songbookSelectedSong.note}</p>}
+                      {admin && (
+                        <form className={styles.songbookForm} onSubmit={handleSongbookImageSave}>
+                          <label>
+                            앨범 표지 이미지 주소
+                            <input
+                              type="url"
+                              value={songbookImageUrl}
+                              onChange={(event) => setSongbookImageUrl(event.target.value)}
+                              placeholder="https://..."
+                            />
+                          </label>
+                          {songbookImageUrl && (
+                            <div className={styles.songbookArtworkPreview}>
+                              <img src={songbookImageUrl} alt="앨범 표지 미리보기" />
+                              <div><strong>표지 미리보기</strong><small>이미지 주소가 공개적으로 열리는지 확인해 주세요.</small></div>
+                            </div>
+                          )}
+                          {songbookImageError && <p className={styles.songbookArtworkError} role="alert">{songbookImageError}</p>}
+                          <div className={styles.songbookFormFooter}>
+                            <p>주소를 비우고 저장하면 등록된 표지를 삭제해요.</p>
+                            <button type="submit" disabled={songbookImageSaving}>
+                              {songbookImageSaving ? "저장 중…" : "표지 주소 저장"}
+                            </button>
+                          </div>
+                        </form>
+                      )}
                     </div>
                   ) : admin ? (
-                    <>
-                  <div className={styles.songbookAdminHeading}>
-                    <span>ADMIN</span>
-                    <h2>곡 등록</h2>
-                    <p>새 노래 정보를 입력해 주세요.</p>
-                  </div>
-                  <form className={styles.songbookForm} onSubmit={(event) => event.preventDefault()}>
-                    <label>
-                      분류
-                      <input
-                        name="category"
-                        type="text"
-                        placeholder="예: K-POP"
-                        value={songbookForm.category}
-                        onChange={(event) => updateSongbookForm("category", event.target.value)}
-                      />
-                    </label>
-                    <label>
-                      가수
-                      <input
-                        name="artist"
-                        type="text"
-                        placeholder="가수 이름"
-                        value={songbookForm.artist}
-                        onChange={(event) => updateSongbookForm("artist", event.target.value)}
-                      />
-                    </label>
-                    <label>
-                      제목
-                      <input
-                        name="title"
-                        type="text"
-                        placeholder="곡 제목"
-                        value={songbookForm.title}
-                        onChange={(event) => updateSongbookForm("title", event.target.value)}
-                      />
-                    </label>
-                    <button
-                      className={styles.songbookPreviewButton}
-                      type="button"
-                      onClick={handleSongbookArtworkPreview}
-                      disabled={songbookFormArtworkLoading || !songbookForm.artist.trim() || !songbookForm.title.trim()}
-                    >
-                      {songbookFormArtworkLoading ? "앨범 표지 찾는 중…" : "앨범 표지 미리 확인"}
-                    </button>
-                    {songbookFormArtwork?.artworkUrl && (
-                      <div className={styles.songbookArtworkPreview}>
-                        <img src={songbookFormArtwork.artworkUrl} alt={`${songbookFormArtwork.album || songbookForm.title} 앨범 표지 미리보기`} />
-                        <div>
-                          <strong>{songbookFormArtwork.album || "앨범 정보 없음"}</strong>
-                          <span>{songbookFormArtwork.matchedArtist} · {songbookFormArtwork.matchedTitle}</span>
-                          <small>입력한 곡과 같은 표지인지 확인해 주세요.</small>
-                          <label className={styles.songbookArtworkConfirm}>
-                            <input
-                              type="checkbox"
-                              checked={songbookArtworkConfirmed}
-                              onChange={(event) => setSongbookArtworkConfirmed(event.target.checked)}
-                            />
-                            이 곡의 앨범 표지가 맞아요
-                          </label>
-                        </div>
-                      </div>
-                    )}
-                    {songbookFormArtwork?.notFound && (
-                      <div className={styles.songbookNoArtwork}>
-                        <p>앨범 표지를 찾지 못했어요. 가수와 제목을 확인하거나 표지 없이 등록할 수 있어요.</p>
-                        <label>
-                          <input
-                            type="checkbox"
-                            checked={songbookNoArtworkConfirmed}
-                            onChange={(event) => setSongbookNoArtworkConfirmed(event.target.checked)}
-                          />
-                          표지 없이 등록할게요
-                        </label>
-                      </div>
-                    )}
-                    {songbookFormArtworkError && (
-                      <p className={styles.songbookArtworkError} role="alert">{songbookFormArtworkError}</p>
-                    )}
-                    <label>비고<textarea name="note" rows={3} placeholder="추가로 남길 내용" value={songbookForm.note} onChange={(event) => updateSongbookForm("note", event.target.value)} /></label>
-                    <div className={styles.songbookFormFooter}>
-                      <p>
-                        {songbookArtworkConfirmed || songbookNoArtworkConfirmed
-                          ? "미리보기를 확인했어요. 등록하려면 편집 가능한 시트 연결이 필요해요."
-                          : "등록 전에 앨범 표지를 먼저 확인해 주세요."}
-                      </p>
-                      <button
-                        type="button"
-                        disabled
-                        title="현재 연결된 구글 시트는 읽기 전용이에요."
-                      >
-                        {songbookArtworkConfirmed || songbookNoArtworkConfirmed
-                          ? "시트 연결 후 등록"
-                          : "표지 확인 후 등록"}
-                      </button>
+                    <div className={styles.songbookAdminHeading}>
+                      <span>ADMIN</span>
+                      <h2>표지 등록</h2>
+                      <p>목록에서 곡을 선택해 이미지 주소를 등록해 주세요.</p>
                     </div>
-                  </form>
-                    </>
                   ) : null}
                 </aside>
               )}
@@ -1070,7 +954,7 @@ export default function MainLanding() {
             이 사이트에 대하여
           </button>
           <a
-            href="https://docs.google.com/forms/d/e/1FAIpQLSc0s9Wzz6feczlK_SNSlmcta8UJ0fbd6oHzvlz3wiVAx51JDQ/viewform?usp=dialog"
+            href="https://docs.google.com/forms/d/e/1FAIpQLSeUBGzNoiWZgaO8qjOtKVhf_mE20K0Yqr2_0i4ykSfeCRxi2w/viewform?usp=publish-editor"
             target="_blank"
             rel="noreferrer"
           >

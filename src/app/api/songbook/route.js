@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { sql } from "@vercel/postgres";
 
 import { getCurrentAdmin } from "@/lib/admin-session";
 
@@ -65,6 +66,10 @@ function parseCsv(csv) {
   })).filter((song) => song.category || song.artist || song.title);
 }
 
+function songKey(artist, title) {
+  return `${String(artist || "").trim().toLocaleLowerCase()}::${String(title || "").trim().toLocaleLowerCase()}`;
+}
+
 export async function GET() {
   try {
     const response = await fetch(
@@ -74,8 +79,19 @@ export async function GET() {
     if (!response.ok) throw new Error("구글 시트 응답을 확인해 주세요.");
 
     const songs = parseCsv(await response.text());
+    const { rows: artworks } = await sql`
+      SELECT artist, title, image_url
+      FROM songbook_artworks
+    `;
+    const artworkBySong = new Map(
+      artworks.map((item) => [songKey(item.artist, item.title), item.image_url]),
+    );
+    const songsWithArtwork = songs.map((song) => ({
+      ...song,
+      imageUrl: artworkBySong.get(songKey(song.artist, song.title)) || "",
+    }));
     return NextResponse.json(
-      { songs },
+      { songs: songsWithArtwork },
       { headers: { "Cache-Control": "no-store" } },
     );
   } catch (error) {
@@ -87,14 +103,45 @@ export async function GET() {
   }
 }
 
-export async function POST() {
+export async function POST(request) {
   const admin = await getCurrentAdmin();
   if (!admin || !["admin", "super_admin"].includes(admin.role)) {
     return NextResponse.json({ error: "관리자 로그인 후 이용해 주세요." }, { status: 401 });
   }
 
-  return NextResponse.json(
-    { error: "현재 게시 링크는 읽기 전용이에요. 편집 가능한 시트 연결이 필요해요." },
-    { status: 503 },
-  );
+  try {
+    const body = await request.json();
+    const artist = String(body.artist || "").trim();
+    const title = String(body.title || "").trim();
+    const imageUrl = String(body.imageUrl || "").trim();
+    if (!artist || !title || artist.length > 200 || title.length > 200) {
+      return NextResponse.json({ error: "가수와 곡 제목을 확인해 주세요." }, { status: 400 });
+    }
+    if (imageUrl.length > 2000) {
+      return NextResponse.json({ error: "이미지 주소가 너무 길어요." }, { status: 400 });
+    }
+    if (imageUrl) {
+      let parsedUrl;
+      try {
+        parsedUrl = new URL(imageUrl);
+      } catch {
+        return NextResponse.json({ error: "올바른 이미지 주소를 입력해 주세요." }, { status: 400 });
+      }
+      if (!["http:", "https:"].includes(parsedUrl.protocol)) {
+        return NextResponse.json({ error: "http 또는 https 이미지 주소를 입력해 주세요." }, { status: 400 });
+      }
+    }
+
+    const { rows } = await sql`
+      INSERT INTO songbook_artworks (artist, title, image_url, updated_at)
+      VALUES (${artist}, ${title}, ${imageUrl || null}, NOW())
+      ON CONFLICT (artist, title)
+      DO UPDATE SET image_url = EXCLUDED.image_url, updated_at = NOW()
+      RETURNING artist, title, image_url
+    `;
+    return NextResponse.json({ artwork: rows[0] });
+  } catch (error) {
+    console.error("노래책 표지 주소 저장 오류:", error);
+    return NextResponse.json({ error: "표지 주소를 저장하지 못했어요." }, { status: 500 });
+  }
 }
