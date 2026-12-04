@@ -87,9 +87,6 @@ export default function MainLanding() {
   const [songbookCategory, setSongbookCategory] = useState("전체");
   const [songbookSelectedSong, setSongbookSelectedSong] = useState(null);
   const [songbookPanelView, setSongbookPanelView] = useState("form");
-  const [songbookImageUrl, setSongbookImageUrl] = useState("");
-  const [songbookImageSaving, setSongbookImageSaving] = useState(false);
-  const [songbookImageError, setSongbookImageError] = useState("");
   const [privacyOpen, setPrivacyOpen] = useState(false);
   const [galleryFormOpen, setGalleryFormOpen] = useState(false);
   const [gallerySaving, setGallerySaving] = useState(false);
@@ -308,37 +305,6 @@ export default function MainLanding() {
   function handleSongbookSelect(song) {
     setSongbookSelectedSong(song);
     setSongbookPanelView("detail");
-    setSongbookImageUrl(song.imageUrl || "");
-    setSongbookImageError("");
-  }
-
-  async function handleSongbookImageSave(event) {
-    event.preventDefault();
-    if (!songbookSelectedSong || songbookImageSaving) return;
-    setSongbookImageSaving(true);
-    setSongbookImageError("");
-    try {
-      const response = await fetch("/api/songbook", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          artist: songbookSelectedSong.artist,
-          title: songbookSelectedSong.title,
-          imageUrl: songbookImageUrl,
-        }),
-      });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.error || "표지 주소를 저장하지 못했어요.");
-      const updated = { ...songbookSelectedSong, imageUrl: data.artwork?.image_url || "" };
-      setSongbookSelectedSong(updated);
-      setSongbookSongs((current) => current.map((song) =>
-        song.artist === updated.artist && song.title === updated.title ? updated : song,
-      ));
-    } catch (error) {
-      setSongbookImageError(error.message || "표지 주소를 저장하지 못했어요.");
-    } finally {
-      setSongbookImageSaving(false);
-    }
   }
 
   function selectTab(tab) {
@@ -857,7 +823,8 @@ export default function MainLanding() {
                       {admin && (
                         <div className={styles.songbookAdminHeading}>
                           <span>ADMIN</span>
-                          <h2>표지 등록</h2>
+                          <h2>표지 관리</h2>
+                          <p>이미지 주소는 Google 시트에서 수정해 주세요.</p>
                         </div>
                       )}
                       <div className={styles.songbookCoverShell}>
@@ -871,38 +838,12 @@ export default function MainLanding() {
                       <h2>{songbookSelectedSong.title}</h2>
                       <p className={styles.songbookDetailArtist}>{songbookSelectedSong.artist}</p>
                       {songbookSelectedSong.note && <p className={styles.songbookDetailNote}>{songbookSelectedSong.note}</p>}
-                      {admin && (
-                        <form className={styles.songbookForm} onSubmit={handleSongbookImageSave}>
-                          <label>
-                            앨범 표지 이미지 주소
-                            <input
-                              type="url"
-                              value={songbookImageUrl}
-                              onChange={(event) => setSongbookImageUrl(event.target.value)}
-                              placeholder="https://..."
-                            />
-                          </label>
-                          {songbookImageUrl && (
-                            <div className={styles.songbookArtworkPreview}>
-                              <img src={songbookImageUrl} alt="앨범 표지 미리보기" />
-                              <div><strong>표지 미리보기</strong><small>이미지 주소가 공개적으로 열리는지 확인해 주세요.</small></div>
-                            </div>
-                          )}
-                          {songbookImageError && <p className={styles.songbookArtworkError} role="alert">{songbookImageError}</p>}
-                          <div className={styles.songbookFormFooter}>
-                            <p>주소를 비우고 저장하면 등록된 표지를 삭제해요.</p>
-                            <button type="submit" disabled={songbookImageSaving}>
-                              {songbookImageSaving ? "저장 중…" : "표지 주소 저장"}
-                            </button>
-                          </div>
-                        </form>
-                      )}
                     </div>
                   ) : admin ? (
                     <div className={styles.songbookAdminHeading}>
                       <span>ADMIN</span>
                       <h2>표지 등록</h2>
-                      <p>목록에서 곡을 선택해 이미지 주소를 등록해 주세요.</p>
+                      <p>Google 시트의 ‘이미지 주소’ 열에 표지 주소를 넣어 주세요.</p>
                     </div>
                   ) : null}
                 </aside>
