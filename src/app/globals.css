@@ -1,12 +1,54 @@
 /* styles/globals.css */
 :root {
-  --primary-color: #3498db;
-  --secondary-color: #2ecc71;
-  --text-color: #333;
-  --bg-color: #f8f9fa;
-  --border-color: #dee2e6;
-  --shadow-color: rgba(0, 0, 0, 0.1);
-  --modal-overlay-color: rgba(0, 0, 0, 0.6);
+  --color-brand: #6875c4;
+  --color-brand-strong: #5967b4;
+  --color-brand-soft: #f7f8ff;
+  --color-brand-pale: #f2f3ff;
+  --color-ink: #343853;
+  --color-ink-soft: #414761;
+  --color-text: #646b85;
+  --color-text-secondary: #777eaa;
+  --color-text-muted: #858ba3;
+  --color-text-subtle: #969bb0;
+  --color-surface: #fff;
+  --color-surface-soft: #fcfcff;
+  --color-canvas: #f7f8ff;
+  --color-border: #e3e6f2;
+  --color-border-strong: #dfe2f2;
+  --color-danger: #e5485d;
+  --color-success: #508b70;
+  --color-warning: #82734e;
+  --color-event-morning: #d6eaff;
+  --color-event-evening: #ffcccc;
+  --color-event-special: #e9ddff;
+  --color-event-other: #d7f7e2;
+  --color-event-personal: #fff0c2;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+
+  --radius-sm: 8px;
+  --radius-control: 12px;
+  --radius-card: 16px;
+  --radius-dialog: 20px;
+  --radius-pill: 999px;
+
+  --shadow-soft: 0 4px 18px rgba(70, 78, 125, 0.06);
+  --shadow-raised: 0 24px 70px rgba(38, 43, 78, 0.2);
+
+  /* Legacy aliases retained while older styles are migrated. */
+  --primary-color: var(--color-brand);
+  --secondary-color: var(--color-success);
+  --text-color: var(--color-ink);
+  --bg-color: var(--color-canvas);
+  --border-color: var(--color-border);
+  --shadow-color: rgba(70, 78, 125, 0.08);
+  --modal-overlay-color: rgba(35, 39, 60, 0.38);
 }
 
 html,
@@ -22,6 +64,11 @@ input,
 textarea,
 select {
   font: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid rgba(104, 117, 196, 0.48);
+  outline-offset: 3px;
 }
 
 a {

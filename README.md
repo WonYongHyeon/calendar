@@ -1,36 +1,55 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# 해블린 캘린더
 
-## Getting Started
+해블린의 방송 상태와 일정을 확인하고, 소개 페이지·노래책·방송용 룰렛을 이용하는 팬 사이트예요. Next.js App Router로 만들었고 Cloudflare Workers에 배포해요.
 
-First, run the development server:
+## 로컬에서 실행하기
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+개발 서버는 기본적으로 [http://localhost:3000](http://localhost:3000)에서 열려요. 로컬 환경변수는 프로젝트 루트의 `.env.local`에 넣어 주세요. 이 파일은 Git에 포함되지 않아요.
 
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
+```dotenv
+POSTGRES_URL=postgresql://...
+LIVE_CHECK=치지직_채널_ID
+YOUTUBE_API_KEY=유튜브_API_키
+SONGBOOK_PUBLISHED_CSV_URL=https://docs.google.com/spreadsheets/d/e/.../pub?output=csv
+SONGBOOK_APPS_SCRIPT_URL=https://script.google.com/macros/s/.../exec
+SONGBOOK_WRITE_SECRET=같은_비밀키를_Apps_Script에도_저장
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+`SONGBOOK_PUBLISHED_CSV_URL`은 생략하면 코드에 지정된 공개 CSV 주소를 사용해요. 노래 추가 기능을 쓰려면 `SONGBOOK_APPS_SCRIPT_URL`과 `SONGBOOK_WRITE_SECRET`도 설정해야 해요.
 
-## Learn More
+## 데이터 연결
 
-To learn more about Next.js, take a look at the following resources:
+- **일정·관리자·홈 이미지:** PostgreSQL 데이터베이스를 사용해요. `POSTGRES_URL`에 연결 문자열을 설정해 주세요.
+- **방송 상태:** 치지직 채널 ID를 `LIVE_CHECK`에 설정해요.
+- **주간 방송 영상:** YouTube Data API 키를 `YOUTUBE_API_KEY`에 설정해요.
+- **노래책:** Google 시트의 공개 CSV를 읽고, 관리자 등록은 Apps Script 웹 앱을 통해 시트에 추가해요. Apps Script 코드는 [`scripts/songbook-google-apps-script.js`](scripts/songbook-google-apps-script.js)에 있어요. 시트 열은 `분류 / 가수 / 제목 / 비고 / 이미지 주소` 순서로 사용해요.
+- **홈 이미지 테이블:** 새 데이터베이스에는 [`sql/create_home_gallery_items.sql`](sql/create_home_gallery_items.sql)을 적용해요. 기존 테이블을 최신 구조로 바꿀 때는 [`sql/migrate_home_gallery_nickname_to_registered_at.sql`](sql/migrate_home_gallery_nickname_to_registered_at.sql)을 한 번 실행해요. 이 마이그레이션은 기존 닉네임 열을 삭제하고 등록일 열을 추가해요.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Cloudflare 배포
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Cloudflare 프로젝트의 **Settings → Variables and Secrets**에 운영용 변수를 등록해 주세요. 비밀값은 Secret으로 저장하고 저장소에는 올리지 마세요. Cloudflare 런타임 변수 변경 후에는 새 배포가 필요해요.
 
-## Deploy on Vercel
+```bash
+npm run deploy
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+이 명령은 OpenNext 빌드 후 Wrangler로 배포해요. Cloudflare 배포 권한이 설정된 환경에서 실행해 주세요.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## 프로젝트 구조
+
+- `components/MainLanding.js`: 상단 탭과 홈·소개·일정표·노래책·방송도움 화면
+- `components/Calendar.js`, `components/ScheduleModal.js`: 월간 일정표와 일정 편집
+- `components/RouletteTool.js`, `components/RouletteControls.js`, `components/RouletteCanvas.js`: 방송용 룰렛
+- `src/app/api/`: 로그인, 일정, 방송 상태, 노래책, 홈 이미지 API
+- `src/app/main.module.css`, `components/*.module.css`: 각 화면의 스타일
+- `src/app/globals.css`: 전역 스타일과 공통 디자인 토큰
+- `sql/`: 데이터베이스 테이블 생성 및 마이그레이션 SQL
+
+## 화면 스타일 수정
+
+전역 색상, 간격, 둥근 모서리 값은 `src/app/globals.css`의 `:root` 토큰에서 관리해요. 예를 들면 `--color-brand`, `--space-4`, `--radius-card`를 바꾸면 해당 토큰을 사용하는 화면의 스타일이 함께 바뀌어요.

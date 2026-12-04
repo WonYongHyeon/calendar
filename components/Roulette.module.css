@@ -1,13 +1,13 @@
 .page {
   min-height: 100vh;
-  padding: 32px 20px;
+  padding: var(--space-6) 20px;
   background: transparent;
   color: #29283f;
 }
 
 .obsPage {
   min-height: 100vh;
-  padding: 16px;
+  padding: var(--space-4);
   background: transparent;
   color: #29283f;
   display: flex;
@@ -24,8 +24,8 @@
   display: flex;
   justify-content: space-between;
   align-items: baseline;
-  margin-bottom: 24px;
-  gap: 12px;
+  margin-bottom: var(--space-5);
+  gap: var(--space-3);
 }
 
 .title {
@@ -91,13 +91,13 @@
 }
 
 .spinBtn {
-  padding: 12px 28px;
+  padding: var(--space-3) 28px;
   font-size: 15px;
   font-weight: 700;
   border: 0;
-  border-radius: 12px;
+  border-radius: var(--radius-control);
   background: #6c68c8;
-  color: #fff;
+  color: var(--color-surface);
   box-shadow: 0 6px 16px rgba(108, 104, 200, 0.22);
   cursor: pointer;
   transition: background 160ms ease, transform 160ms ease, box-shadow 160ms ease;
@@ -116,8 +116,8 @@
 }
 
 .winnerBanner {
-  padding: 12px 20px;
-  border-radius: 12px;
+  padding: var(--space-3) 20px;
+  border-radius: var(--radius-control);
   background: #fff8df;
   border: 1px solid #f0dc9d;
   color: #655222;
@@ -138,7 +138,7 @@
 .channelForm {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--space-2);
 }
 
 .label {
@@ -149,17 +149,17 @@
 
 .row {
   display: flex;
-  gap: 8px;
+  gap: var(--space-2);
   align-items: center;
 }
 
 .input {
   flex: 1;
   min-width: 0;
-  padding: 10px 12px;
+  padding: 10px var(--space-3);
   border-radius: 9px;
   border: 1px solid #dedfec;
-  background: #fff;
+  background: var(--color-surface);
   color: #29283f;
   font-size: 14px;
   outline: none;
@@ -179,10 +179,10 @@
 .miniInput {
   width: 82px;
   margin-left: 6px;
-  padding: 6px 8px;
+  padding: 6px var(--space-2);
   border-radius: 7px;
   border: 1px solid #dedfec;
-  background: #fff;
+  background: var(--color-surface);
   color: #29283f;
   font-size: 13px;
   outline: none;
@@ -219,7 +219,7 @@
 
 .primaryBtn {
   background: #6c68c8;
-  color: #fff;
+  color: var(--color-surface);
 }
 
 .primaryBtn:hover {
@@ -230,9 +230,9 @@
   width: 100%;
   min-height: 46px;
   border: 1px solid #625eb8;
-  border-radius: 12px;
+  border-radius: var(--radius-control);
   background: linear-gradient(135deg, #7772d4, #625eb8);
-  color: #fff;
+  color: var(--color-surface);
   font: inherit;
   font-size: 14px;
   font-weight: 700;
@@ -281,14 +281,14 @@
 .statusRow {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-2);
   flex-wrap: wrap;
 }
 
 .badge {
   font-size: 12px;
-  padding: 4px 9px;
-  border-radius: 999px;
+  padding: var(--space-1) 9px;
+  border-radius: var(--radius-pill);
   background: #f0eff7;
   color: #737188;
 }
@@ -317,22 +317,22 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
-  padding-top: 12px;
+  padding-top: var(--space-3);
   border-top: 1px solid #ecebf4;
 }
 
 .sourceModeBlock {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--space-2);
 }
 
 .sourceModeSwitch {
   position: relative;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 4px;
-  padding: 4px;
+  gap: var(--space-1);
+  padding: var(--space-1);
   border: 1px solid #e7e6f1;
   border-radius: 13px;
   background: #f2f1fa;
@@ -348,7 +348,7 @@
   width: calc(50% - 4px);
   border: 1px solid #dedcf4;
   border-radius: 9px;
-  background: #fff;
+  background: var(--color-surface);
   box-shadow: 0 2px 7px rgba(75, 71, 139, 0.1);
   transition: transform 420ms cubic-bezier(0.2, 1.45, 0.35, 1);
 }
@@ -361,7 +361,7 @@
   position: relative;
   z-index: 1;
   min-width: 0;
-  padding: 9px 8px;
+  padding: 9px var(--space-2);
   border: 0;
   border-radius: 9px;
   background: transparent;
@@ -395,7 +395,7 @@
   justify-content: space-between;
   font-size: 13px;
   color: #77768d;
-  padding-top: 12px;
+  padding-top: var(--space-3);
   border-top: 1px solid #ecebf4;
 }
 
@@ -474,7 +474,7 @@
 
 .itemActions {
   display: flex;
-  gap: 4px;
+  gap: var(--space-1);
 }
 
 .iconBtn {
@@ -482,7 +482,7 @@
   height: 28px;
   border-radius: 7px;
   border: 1px solid #e2e1ed;
-  background: #fff;
+  background: var(--color-surface);
   color: #66647d;
   cursor: pointer;
   font-size: 14px;
@@ -506,7 +506,7 @@
   font-size: 13px;
   color: #9291a6;
   text-align: center;
-  padding: 18px 8px;
+  padding: 18px var(--space-2);
 }
 
 .emptyItem strong {

@@ -1476,28 +1476,28 @@ button {
 /* 1번 - 하늘색 */
 .schedule-event.type1,
 .schedule-event.morning {
-  --event-bg: #d6eaff;
+  --event-bg: var(--color-event-morning);
 }
 
 /* 2번 - 분홍색 */
 .schedule-event.type2,
 .schedule-event.evening {
-  --event-bg: #ffcccc;
+  --event-bg: var(--color-event-evening);
 }
 
 /* 3번 - 연보라색 */
 .schedule-event.type3 {
-  --event-bg: #e9ddff;
+  --event-bg: var(--color-event-special);
 }
 
 /* 4번 - 연두색 */
 .schedule-event.type4 {
-  --event-bg: #d7f7e2;
+  --event-bg: var(--color-event-other);
 }
 
 /* 개인 - 형광 연두색 */
 .schedule-event.personal {
-  --event-bg: #d4ff00;
+  --event-bg: var(--color-event-personal);
 }
 
 /* ========================================

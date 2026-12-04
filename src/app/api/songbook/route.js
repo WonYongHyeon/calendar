@@ -89,13 +89,86 @@ export async function GET() {
   }
 }
 
-export async function POST() {
+export async function POST(request) {
   const admin = await getCurrentAdmin();
   if (!admin || !["admin", "super_admin"].includes(admin.role)) {
     return NextResponse.json({ error: "관리자 로그인 후 이용해 주세요." }, { status: 401 });
   }
-  return NextResponse.json(
-    { error: "노래책은 Google 시트에서 관리해요. 시트의 '이미지 주소' 열을 수정해 주세요." },
-    { status: 503 },
-  );
+
+  const scriptUrl = process.env.SONGBOOK_APPS_SCRIPT_URL;
+  const writeSecret = process.env.SONGBOOK_WRITE_SECRET;
+  if (!scriptUrl || !writeSecret) {
+    return NextResponse.json(
+      { error: "Google 시트 등록 연결이 아직 설정되지 않았어요." },
+      { status: 503 },
+    );
+  }
+
+  try {
+    const body = await request.json();
+    const categories = ["POP", "K-POP", "J-POP", "기타"];
+    const category = typeof body.category === "string" ? body.category.trim() : "";
+    const artist = typeof body.artist === "string" ? body.artist.trim() : "";
+    const title = typeof body.title === "string" ? body.title.trim() : "";
+    const note = typeof body.note === "string" ? body.note.trim() : "";
+    const imageUrl = typeof body.imageUrl === "string" ? body.imageUrl.trim() : "";
+
+    if (!categories.includes(category) || !artist || artist.length > 200 || !title || title.length > 300) {
+      return NextResponse.json(
+        { error: "분류, 가수, 제목을 확인해 주세요." },
+        { status: 400 },
+      );
+    }
+    if (imageUrl && (!isHttpUrl(imageUrl) || imageUrl.length > 2048)) {
+      return NextResponse.json(
+        { error: "앨범 표지 주소는 http 또는 https 링크로 입력해 주세요." },
+        { status: 400 },
+      );
+    }
+    if (note.length > 1000) {
+      return NextResponse.json(
+        { error: "비고는 1,000자 이내로 입력해 주세요." },
+        { status: 400 },
+      );
+    }
+
+    const response = await fetch(scriptUrl, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        secret: writeSecret,
+        category,
+        artist,
+        title,
+        note,
+        imageUrl,
+      }),
+      signal: AbortSignal.timeout(15000),
+    });
+    const result = await response.json().catch(() => null);
+    if (!response.ok || !result?.ok) {
+      console.error("노래책 Google 시트 등록 실패:", result?.error || response.status);
+      return NextResponse.json(
+        { error: "Google 시트에 곡을 등록하지 못했어요. 연결 설정을 확인해 주세요." },
+        { status: 502 },
+      );
+    }
+
+    return NextResponse.json({ ok: true }, { status: 201 });
+  } catch (error) {
+    console.error("노래책 등록 오류:", error);
+    return NextResponse.json(
+      { error: "노래를 등록하지 못했어요. 잠시 후 다시 시도해 주세요." },
+      { status: 502 },
+    );
+  }
+}
+
+function isHttpUrl(value) {
+  try {
+    const url = new URL(value);
+    return url.protocol === "http:" || url.protocol === "https:";
+  } catch {
+    return false;
+  }
 }

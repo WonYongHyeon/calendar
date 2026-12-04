@@ -8,7 +8,7 @@ export default function MonthlySchedule({ admin }) {
 
   return (
     <section className={styles.scheduleSection} aria-label="월간 일정표">
-      <Calendar isAdmin={isAdmin} />
+      <Calendar isAdmin={isAdmin} fitViewport />
     </section>
   );
 }

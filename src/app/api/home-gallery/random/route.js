@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 export async function GET() {
   try {
     const { rows } = await sql`
-      SELECT nickname, image_url, post_url
+      SELECT image_url, post_url, registered_at
       FROM home_gallery_items
       ORDER BY RANDOM()
       LIMIT 1;

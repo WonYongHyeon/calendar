@@ -6,6 +6,27 @@ import { getCurrentAdmin } from "@/lib/admin-session";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
+export async function GET() {
+  try {
+    const { rows } = await sql`
+      SELECT image_url, post_url, registered_at
+      FROM home_gallery_items
+      ORDER BY registered_at DESC;
+    `;
+
+    return NextResponse.json(
+      { items: rows },
+      { headers: { "Cache-Control": "no-store" } },
+    );
+  } catch (error) {
+    console.error("홈 갤러리 목록 조회 오류:", error);
+    return NextResponse.json(
+      { error: "홈 이미지 목록을 불러오지 못했습니다." },
+      { status: 500, headers: { "Cache-Control": "no-store" } },
+    );
+  }
+}
+
 function isHttpUrl(value) {
   try {
     const url = new URL(value);
@@ -26,25 +47,23 @@ export async function POST(request) {
     }
 
     const body = await request.json();
-    const nickname = typeof body.nickname === "string" ? body.nickname.trim() : "";
     const imageUrl = typeof body.imageUrl === "string" ? body.imageUrl.trim() : "";
     const postUrl = typeof body.postUrl === "string" ? body.postUrl.trim() : "";
 
     if (
-      !nickname || nickname.length > 100 ||
       imageUrl.length > 2048 || !isHttpUrl(imageUrl) ||
       postUrl.length > 2048 || !isHttpUrl(postUrl)
     ) {
       return NextResponse.json(
-        { error: "닉네임과 올바른 이미지·게시글 URL을 입력해 주세요." },
+        { error: "올바른 이미지·게시글 URL을 입력해 주세요." },
         { status: 400 },
       );
     }
 
     const { rows } = await sql`
-      INSERT INTO home_gallery_items (nickname, image_url, post_url)
-      VALUES (${nickname}, ${imageUrl}, ${postUrl})
-      RETURNING nickname, image_url, post_url;
+      INSERT INTO home_gallery_items (image_url, post_url)
+      VALUES (${imageUrl}, ${postUrl})
+      RETURNING image_url, post_url, registered_at;
     `;
 
     return NextResponse.json({ item: rows[0] }, { status: 201 });

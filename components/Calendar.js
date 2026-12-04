@@ -80,20 +80,20 @@ const getImageUrlById = (id) => {
 // 일정 종류별 색상
 const EVENT_COLORS = {
   // 기존 데이터 호환
-  morning: "#d6eaff",
-  evening: "#ffcccc",
+  morning: "var(--color-event-morning)",
+  evening: "var(--color-event-evening)",
 
   // 새로운 일정 색상
-  type1: "#d6eaff",
-  type2: "#ffcccc",
-  type3: "#e9ddff",
-  type4: "#d7f7e2",
+  type1: "var(--color-event-morning)",
+  type2: "var(--color-event-evening)",
+  type3: "var(--color-event-special)",
+  type4: "var(--color-event-other)",
 
   // 개인 일정
-  personal: "#d4ff00",
+  personal: "var(--color-event-personal)",
 };
 
-const Calendar = ({ isAdmin = false }) => {
+const Calendar = ({ isAdmin = false, fitViewport = false }) => {
   const [currentDate, setCurrentDate] = useState(new Date());
   const [datePickerAnchor, setDatePickerAnchor] = useState(null);
   const [pickerDate, setPickerDate] = useState(currentDate);
@@ -105,6 +105,7 @@ const Calendar = ({ isAdmin = false }) => {
   const [isSearchModalOpen, setIsSearchModal] = useState(false);
   const [highlightedDate, setHighlightedDate] = useState(null);
   const [isMobile, setIsMobile] = useState(false);
+  const [showExpandedMonth, setShowExpandedMonth] = useState(false);
   const [maxEventsToShow, setMaxEventsToShow] = useState({});
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const menuRef = useRef(null);
@@ -126,11 +127,14 @@ const Calendar = ({ isAdmin = false }) => {
   }, []);
 
   useEffect(() => {
-    const handleResize = () => setIsMobile(window.innerWidth < 800);
+    const handleResize = () => {
+      setIsMobile(window.innerWidth < 800);
+      setShowExpandedMonth(fitViewport && window.innerWidth > 768);
+    };
     handleResize();
     window.addEventListener("resize", handleResize);
     return () => window.removeEventListener("resize", handleResize);
-  }, []);
+  }, [fitViewport]);
 
   const fetchSchedules = async () => {
     setIsLoading(true);
@@ -167,7 +171,7 @@ const Calendar = ({ isAdmin = false }) => {
   }, [highlightedDate]);
 
   useLayoutEffect(() => {
-    if (isLoading) return;
+    if (isLoading || showExpandedMonth) return;
 
     const calculateMaxEvents = () => {
       const calendar = calendarRef.current;
@@ -347,7 +351,7 @@ const Calendar = ({ isAdmin = false }) => {
 
       window.removeEventListener("resize", calculateMaxEvents);
     };
-  }, [currentDate, scheduleData, isLoading]);
+  }, [currentDate, scheduleData, isLoading, showExpandedMonth]);
   const handlePrevMonth = () => {
     setCurrentDate(
       new Date(currentDate.getFullYear(), currentDate.getMonth() - 1, 1),
@@ -617,9 +621,14 @@ const Calendar = ({ isAdmin = false }) => {
       ? cellData.broadcastTimes
       : [];
     const maxEventsCount = maxEventsToShow[dateStr] || 0;
-    const visibleEvents = events.slice(0, maxEventsCount);
+    const visibleEvents = showExpandedMonth
+      ? events.slice(0, 6)
+      : events.slice(0, maxEventsCount);
+    const displayedEventsCount = visibleEvents.length;
     const remainingEventsCount =
-      events.length > maxEventsCount ? events.length - maxEventsCount : 0;
+      events.length > displayedEventsCount
+        ? events.length - displayedEventsCount
+        : 0;
     const isBreakDay = cellData?.isBreakDay === true;
     const isBreakDayWithReason = isBreakDay && memo.trim();
     const isHighlighted = highlightedDate === dateStr;
@@ -720,7 +729,9 @@ const Calendar = ({ isAdmin = false }) => {
   }
 
   return (
-    <div className={styles.calendarContainer}>
+    <div
+      className={`${styles.calendarContainer} ${fitViewport ? styles.calendarFitViewport : ""}`}
+    >
       <div className={styles.calendarHeader}>
         <>
           <h2
@@ -847,9 +858,36 @@ const Calendar = ({ isAdmin = false }) => {
           <button className={styles.navBtn} onClick={handleNextMonth}>
             <NextArrow />
           </button>
+          <div className={styles.floatingMenuContainer} ref={menuRef}>
+            {isMenuOpen && (
+              <div className={styles.floatingMenu}>
+                <ul>
+                  <li onClick={handleOpenSearchModal}>
+                    <SearchIcon />
+                    <span>일정 검색</span>
+                  </li>
+                  <li onClick={() => handleActionWithPassword("backup")}>
+                    데이터 백업
+                  </li>
+                  <li onClick={() => handleActionWithPassword("restore")}>
+                    데이터 복원
+                  </li>
+                </ul>
+              </div>
+            )}
+            <button
+              className={styles.searchFloatingBtn}
+              type="button"
+              aria-label={isMenuOpen ? "일정 도구 메뉴 닫기" : "일정 도구 메뉴 열기"}
+              aria-expanded={isMenuOpen}
+              onClick={() => setIsMenuOpen((prev) => !prev)}
+            >
+              <HamburgerMenu />
+            </button>
+          </div>
         </div>
       </div>
-      <div className={styles.calendarGrid}>
+      <div className={`${styles.calendarGrid} ${styles.calendarWeekdayGrid}`}>
         {days.map((day) => (
           <div key={day} className={styles.dayName}>
             {day}
@@ -858,18 +896,30 @@ const Calendar = ({ isAdmin = false }) => {
       </div>
       {isLoading ? (
         <div
-          className={styles.calendarGrid}
-          style={{
-            minHeight: "500px",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-          }}
+          className={`${styles.calendarGrid} ${styles.calendarDateGrid} ${
+            fitViewport ? styles.calendarLoadingDateGrid : ""
+          }`}
+          style={
+            fitViewport
+              ? { "--calendar-week-count": Math.ceil(cells.length / 7) }
+              : {
+                  minHeight: "500px",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                }
+          }
         >
-          <p>🗓️ 일정 데이터를 불러오는 중...</p>
+          <p className={fitViewport ? styles.calendarLoadingMessage : undefined}>
+            🗓️ 일정 데이터를 불러오는 중...
+          </p>
         </div>
       ) : (
-        <div ref={calendarRef} className={styles.calendarGrid}>
+        <div
+          ref={calendarRef}
+          className={`${styles.calendarGrid} ${styles.calendarDateGrid}`}
+          style={{ "--calendar-week-count": Math.ceil(cells.length / 7) }}
+        >
           {cells}
         </div>
       )}
@@ -913,31 +963,6 @@ const Calendar = ({ isAdmin = false }) => {
           onSelectDate={handleGoToDate}
         />
       )}
-
-      <div className={styles.floatingMenuContainer} ref={menuRef}>
-        {isMenuOpen && (
-          <div className={styles.floatingMenu}>
-            <ul>
-              <li onClick={handleOpenSearchModal}>
-                <SearchIcon />
-                <span>일정 검색</span>
-              </li>
-              <li onClick={() => handleActionWithPassword("backup")}>
-                데이터 백업
-              </li>
-              <li onClick={() => handleActionWithPassword("restore")}>
-                데이터 복원
-              </li>
-            </ul>
-          </div>
-        )}
-        <button
-          className={styles.searchFloatingBtn}
-          onClick={() => setIsMenuOpen((prev) => !prev)}
-        >
-          <HamburgerMenu />
-        </button>
-      </div>
 
       {toastMessage && (
         <div className={styles.toastContainer}>

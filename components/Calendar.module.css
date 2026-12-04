@@ -23,7 +23,7 @@
   justify-content: space-between;
   align-items: center;
   padding: 20px 25px;
-  background-color: #3498db;
+  background-color: var(--color-brand);
   color: white;
 }
 
@@ -101,9 +101,9 @@
   min-height: 36px;
   padding: 7px 15px;
 
-  background-color: #e74c3c;
+  background-color: var(--color-danger);
   border: none;
-  border-radius: 20px;
+  border-radius: var(--radius-dialog);
 
   color: white;
   font-size: 0.9rem;
@@ -153,11 +153,11 @@
 }
 
 .dayName:first-child {
-  color: #e74c3c;
+  color: var(--color-danger);
 }
 
 .dayName:last-child {
-  color: #3498db;
+  color: var(--color-brand);
 }
 
 /* 날짜 셀 */
@@ -168,7 +168,7 @@
   max-width: 200px;
   max-height: 300px;
 
-  padding: 8px;
+  padding: var(--space-2);
   aspect-ratio: 1 / 1.5;
 
   border: 1px solid #e0e0e0;
@@ -263,7 +263,7 @@
   font-weight: 700;
   line-height: 1.2;
 
-  color: #3498db;
+  color: var(--color-brand);
 
   white-space: nowrap;
   overflow: hidden;
@@ -323,7 +323,7 @@
   font-weight: bold;
   line-height: 1.2;
 
-  color: #333;
+  color: var(--color-ink);
 
   white-space: nowrap;
   overflow: hidden;
@@ -363,27 +363,27 @@
 
 /* 1번 - 하늘색 */
 .eventItemMorning {
-  background-color: #d6eaff;
+  background-color: var(--color-event-morning);
 }
 
 /* 2번 - 분홍색 */
 .eventItemEvening {
-  background-color: #ffcccc;
+  background-color: var(--color-event-evening);
 }
 
 /* 3번 - 연보라색 */
 .eventItemType3 {
-  background-color: #e9ddff;
+  background-color: var(--color-event-special);
 }
 
 /* 4번 - 연두색 */
 .eventItemType4 {
-  background-color: #d7f7e2;
+  background-color: var(--color-event-other);
 }
 
 /* 개인 - 형광 연두색 */
 .eventItemPersonal {
-  background-color: #d4ff00;
+  background-color: var(--color-event-personal);
 }
 
 /* ========================================
@@ -405,7 +405,7 @@
   width: 100%;
   height: 20px;
 
-  color: #3498db;
+  color: var(--color-brand);
   font-size: 0.8rem;
   font-weight: bold;
 }
@@ -481,7 +481,7 @@
   height: auto;
   object-fit: contain;
 
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
 }
 
 /* ========================================
@@ -590,7 +590,7 @@
   width: 100%;
 
   gap: 6px;
-  margin: 4px 0 14px;
+  margin: var(--space-1) 0 14px;
 }
 
 /* 방송 시간 태그 */
@@ -651,7 +651,7 @@
 
 .broadcastTimeRemove:hover {
   background-color: #ffdce3;
-  color: #e74c3c;
+  color: var(--color-danger);
 }
 
 /* ========================================
@@ -677,7 +677,7 @@
 .eventTypeGroup {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: var(--space-2);
 }
 
 /* 색상 선택 버튼 */
@@ -695,7 +695,7 @@
   border: 2px solid transparent;
   border-radius: 7px;
 
-  color: #333;
+  color: var(--color-ink);
   font-size: 13px;
   font-weight: 700;
 
@@ -743,7 +743,7 @@
 .addEventBtn {
   padding: 10px 15px;
 
-  background-color: #3498db;
+  background-color: var(--color-brand);
   border: none;
   border-radius: 5px;
 
@@ -758,7 +758,7 @@
 }
 
 .addEventBtn:hover {
-  background-color: #2980b9;
+  background-color: var(--color-brand-strong);
 }
 
 /* ========================================
@@ -798,12 +798,12 @@
 
   width: 100%;
 
-  padding: 8px 12px;
-  margin-bottom: 8px;
+  padding: var(--space-2) var(--space-3);
+  margin-bottom: var(--space-2);
 
   border-radius: 6px;
 
-  color: #333;
+  color: var(--color-ink);
   font-size: 1rem;
   font-weight: bold;
 
@@ -816,23 +816,23 @@
 /* 모달 일정 색상 */
 
 .eventModalItemMorning {
-  background-color: #d6eaff;
+  background-color: var(--color-event-morning);
 }
 
 .eventModalItemEvening {
-  background-color: #ffcccc;
+  background-color: var(--color-event-evening);
 }
 
 .eventModalItemType3 {
-  background-color: #e9ddff;
+  background-color: var(--color-event-special);
 }
 
 .eventModalItemType4 {
-  background-color: #d7f7e2;
+  background-color: var(--color-event-other);
 }
 
 .eventModalItemPersonal {
-  background-color: #d4ff00;
+  background-color: var(--color-event-personal);
 }
 
 /* 일정 삭제 버튼 */
@@ -841,7 +841,7 @@
   background: none;
   border: none;
 
-  color: #e74c3c;
+  color: var(--color-danger);
   font-weight: bold;
 
   cursor: pointer;
@@ -855,12 +855,12 @@
   justify-content: space-between;
   align-items: center;
 
-  padding: 8px 12px;
-  margin-bottom: 8px;
+  padding: var(--space-2) var(--space-3);
+  margin-bottom: var(--space-2);
 
   border-radius: 6px;
 
-  color: #333;
+  color: var(--color-ink);
   font-weight: bold;
 
   word-break: break-all;
@@ -868,11 +868,11 @@
 }
 
 .eventListItem {
-  background-color: #d6eaff;
+  background-color: var(--color-event-morning);
 }
 
 .importantEventListItem {
-  background-color: #ffcccc;
+  background-color: var(--color-event-evening);
 }
 
 /* ========================================
@@ -889,9 +889,9 @@
 }
 
 .pageBtn {
-  padding: 8px 12px;
+  padding: var(--space-2) var(--space-3);
 
-  background-color: #3498db;
+  background-color: var(--color-brand);
   border: none;
   border-radius: 5px;
 
@@ -902,7 +902,7 @@
 }
 
 .pageBtn:hover:not(:disabled) {
-  background-color: #2980b9;
+  background-color: var(--color-brand-strong);
 }
 
 .pageBtn:disabled {
@@ -940,14 +940,14 @@
 }
 
 .memoInput:read-only {
-  background-color: #f8f9fa;
+  background-color: var(--color-canvas);
   border-color: transparent;
 }
 
 .editMemoBtn {
-  padding: 8px 15px;
+  padding: var(--space-2) 15px;
 
-  background-color: #3498db;
+  background-color: var(--color-brand);
   border: none;
   border-radius: 5px;
 
@@ -958,7 +958,7 @@
 }
 
 .editMemoBtn:hover {
-  background-color: #2980b9;
+  background-color: var(--color-brand-strong);
 }
 
 /* ========================================
@@ -985,7 +985,7 @@
 }
 
 .saveBtn:hover {
-  background-color: #27ae60;
+  background-color: var(--color-success);
 }
 
 /* ========================================
@@ -997,7 +997,7 @@
   align-items: center;
 
   margin-right: 25px;
-  gap: 8px;
+  gap: var(--space-2);
 }
 
 .toggleSwitch {
@@ -1023,7 +1023,7 @@
   bottom: 0;
 
   background-color: #ccc;
-  border-radius: 20px;
+  border-radius: var(--radius-dialog);
 
   cursor: pointer;
   transition: 0.4s;
@@ -1046,11 +1046,11 @@
 }
 
 .toggleSwitch input:checked + .slider {
-  background-color: #e74c3c;
+  background-color: var(--color-danger);
 }
 
 .toggleSwitch input:focus + .slider {
-  box-shadow: 0 0 1px #e74c3c;
+  box-shadow: 0 0 1px var(--color-danger);
 }
 
 .toggleSwitch input:checked + .slider::before {
@@ -1059,7 +1059,7 @@
 
 .toggleLabel {
   font-size: 0.9em;
-  color: #333;
+  color: var(--color-ink);
   font-weight: bold;
   line-height: 20px;
 }
@@ -1140,7 +1140,7 @@
   height: 50px;
 
   border: 2px solid transparent;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
 
   cursor: pointer;
   overflow: hidden;
@@ -1155,7 +1155,7 @@
 }
 
 .imageOptionItem.selectedImage {
-  border-color: #3498db;
+  border-color: var(--color-brand);
   box-shadow: 0 0 8px rgba(52, 152, 219, 0.5);
 }
 
@@ -1176,7 +1176,7 @@
   width: 50px;
   height: 50px;
 
-  background-color: #3498db;
+  background-color: var(--color-brand);
   border: none;
   border-radius: 50%;
 
@@ -1194,7 +1194,7 @@
 }
 
 .searchFloatingBtn:hover {
-  background-color: #2980b9;
+  background-color: var(--color-brand-strong);
   transform: scale(1.1);
 
   box-shadow: 0 7px 18px rgba(52, 152, 219, 0.35);
@@ -1208,9 +1208,9 @@
 .searchButton {
   padding: 10px 15px;
 
-  background-color: #3498db;
+  background-color: var(--color-brand);
   border: none;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
 
   color: white;
 
@@ -1219,7 +1219,7 @@
 }
 
 .searchButton:hover {
-  background-color: #2980b9;
+  background-color: var(--color-brand-strong);
 }
 
 .searchContainer {
@@ -1245,7 +1245,7 @@
   overflow-y: auto;
 
   border: 1px solid #e0e0e0;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
 }
 
 .searchResultItem {
@@ -1258,11 +1258,11 @@
 }
 
 .searchResultItem:hover {
-  background-color: #f8f9fa;
+  background-color: var(--color-canvas);
 }
 
 .searchResultDate {
-  color: #3498db;
+  color: var(--color-brand);
   font-size: 0.9rem;
   font-weight: bold;
 }
@@ -1306,7 +1306,7 @@
   margin-bottom: 10px;
 
   background-color: white;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
 
   overflow: hidden;
 
@@ -1326,9 +1326,9 @@
   align-items: center;
 
   gap: 10px;
-  padding: 12px 15px;
+  padding: var(--space-3) 15px;
 
-  color: #333;
+  color: var(--color-ink);
   font-size: 1rem;
 
   cursor: pointer;
@@ -1356,7 +1356,7 @@
 .liveTime {
   margin-top: 5px;
 
-  color: #3498db;
+  color: var(--color-brand);
   font-size: 0.9rem;
   font-weight: bold;
 }
@@ -1375,7 +1375,7 @@
   display: flex;
   align-items: center;
 
-  gap: 4px;
+  gap: var(--space-1);
 
   white-space: nowrap;
 
@@ -1428,11 +1428,11 @@
   display: flex;
   align-items: center;
 
-  gap: 12px;
+  gap: var(--space-3);
   padding: 15px 20px;
 
-  background-color: #e74c3c;
-  border-radius: 8px;
+  background-color: var(--color-danger);
+  border-radius: var(--radius-sm);
 
   color: white;
   font-size: 1.2rem;
@@ -1514,7 +1514,7 @@
 
   .calendarHeader {
     padding: 13px 10px;
-    gap: 8px;
+    gap: var(--space-2);
   }
 
   .calendarHeader h2 {
@@ -1523,12 +1523,12 @@
 
   .currentMonth {
     padding: 6px 7px;
-    gap: 4px;
+    gap: var(--space-1);
     white-space: nowrap;
   }
 
   .navButtons {
-    gap: 4px;
+    gap: var(--space-1);
   }
 
   .navBtn {
@@ -1545,7 +1545,7 @@
   /* 요일 */
 
   .dayName {
-    padding: 8px 0;
+    padding: var(--space-2) 0;
     font-size: 0.75rem;
   }
 
@@ -1695,16 +1695,16 @@
   max-width: 1400px;
   margin: 0 auto;
 
-  background: #ffffff;
+  background: var(--color-surface);
 
   border: 1px solid #e0e4f5;
-  border-radius: 20px;
+  border-radius: var(--radius-dialog);
 
   box-shadow: 0 8px 32px rgba(95, 108, 180, 0.08);
 
   overflow: hidden;
 
-  color: #343853;
+  color: var(--color-ink);
 
   font-family:
     "Pretendard",
@@ -1723,11 +1723,11 @@
   align-items: center;
   justify-content: space-between;
 
-  gap: 16px;
-  padding: 22px 24px;
+  gap: var(--space-4);
+  padding: 22px var(--space-5);
 
-  background: #ffffff;
-  color: #343853;
+  background: var(--color-surface);
+  color: var(--color-ink);
 
   border-bottom: 1px solid #edf0fa;
 }
@@ -1738,16 +1738,16 @@
   display: inline-flex;
   align-items: center;
 
-  gap: 8px;
+  gap: var(--space-2);
   margin: 0;
-  padding: 10px 16px;
+  padding: 10px var(--space-4);
 
-  background: #f2f3ff;
+  background: var(--color-brand-pale);
 
   border: 1px solid #dde1fa;
-  border-radius: 12px;
+  border-radius: var(--radius-control);
 
-  color: #454b70;
+  color: var(--color-ink-soft);
 
   font-size: 21px;
   font-weight: 800;
@@ -1773,7 +1773,7 @@
   display: flex;
   align-items: center;
 
-  gap: 8px;
+  gap: var(--space-2);
 }
 
 /* 이전 / 다음 */
@@ -1788,12 +1788,12 @@
 
   padding: 0;
 
-  background: #6875c4;
+  background: var(--color-brand);
 
-  border: 1px solid #6875c4;
+  border: 1px solid var(--color-brand);
   border-radius: 11px;
 
-  color: #ffffff;
+  color: var(--color-surface);
 
   cursor: pointer;
 
@@ -1804,7 +1804,7 @@
 }
 
 .navBtn:hover {
-  background: #5967b4;
+  background: var(--color-brand-strong);
 
   box-shadow: 0 4px 12px rgba(104, 117, 196, 0.2);
 
@@ -1818,12 +1818,12 @@
 
   padding: 0 18px;
 
-  background: #f2f3ff;
+  background: var(--color-brand-pale);
 
   border: 1px solid #dde1fa;
   border-radius: 11px;
 
-  color: #5967b4;
+  color: var(--color-brand-strong);
 
   font-size: 13px;
   font-weight: 800;
@@ -1881,7 +1881,7 @@
 /* 토요일 */
 
 .dayName:last-child {
-  color: #6875c4;
+  color: var(--color-brand);
 }
 
 /* =========================================
@@ -1901,10 +1901,10 @@
 
   aspect-ratio: 1 / 1.35;
 
-  background: #ffffff;
+  background: var(--color-surface);
 
   border: 1px solid #e3e6f5;
-  border-radius: 12px;
+  border-radius: var(--radius-control);
 
   box-sizing: border-box;
 
@@ -1947,7 +1947,7 @@
 }
 
 .dateCell.today .dateNum {
-  color: #5967b4;
+  color: var(--color-brand-strong);
   font-weight: 900;
 }
 
@@ -1988,7 +1988,7 @@
 /* 날짜 숫자 */
 
 .dateNum {
-  color: #454b70;
+  color: var(--color-ink-soft);
 
   font-size: 15px;
   font-weight: 800;
@@ -1997,7 +1997,7 @@
 /* 방송 시간 */
 
 .timeDisplay {
-  color: #6875c4;
+  color: var(--color-brand);
 
   font-size: 11px;
   font-weight: 700;
@@ -2017,7 +2017,7 @@
   display: flex;
   flex-direction: column;
 
-  gap: 4px;
+  gap: var(--space-1);
 
   margin: 3px 0;
   padding: 0;
@@ -2037,7 +2037,7 @@
   margin: 0;
   padding: 6px 7px;
 
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
 
   font-size: 11px;
   font-weight: 700;
@@ -2060,7 +2060,7 @@
   margin-top: 5px;
   padding: 5px;
 
-  color: #6875c4;
+  color: var(--color-brand);
 
   font-size: 10px;
   font-weight: 800;
@@ -2092,7 +2092,7 @@
 }
 
 .breakReasonText {
-  color: #777eaa;
+  color: var(--color-text-secondary);
 
   font-weight: 600;
   line-height: 1.5;
@@ -2109,7 +2109,7 @@
 ========================================= */
 
 .searchFloatingBtn {
-  background: #6875c4;
+  background: var(--color-brand);
 
   border-radius: 15px;
 
@@ -2117,7 +2117,7 @@
 }
 
 .searchFloatingBtn:hover {
-  background: #5967b4;
+  background: var(--color-brand-strong);
 
   box-shadow: 0 7px 20px rgba(104, 117, 196, 0.3);
 }
@@ -2132,14 +2132,14 @@
 }
 
 .floatingMenu li {
-  color: #454b70;
+  color: var(--color-ink-soft);
 
   font-size: 13px;
   font-weight: 600;
 }
 
 .floatingMenu li:hover {
-  background: #f2f3ff;
+  background: var(--color-brand-pale);
 }
 
 /* =========================================
@@ -2156,11 +2156,11 @@
   }
 
   .calendarHeader {
-    padding: 15px 12px;
+    padding: 15px var(--space-3);
   }
 
   .currentMonth {
-    padding: 8px 10px;
+    padding: var(--space-2) 10px;
 
     font-size: 17px;
   }
@@ -2179,7 +2179,7 @@
   .todayBtn {
     min-height: 34px;
 
-    padding: 0 12px;
+    padding: 0 var(--space-3);
 
     font-size: 12px;
 
@@ -2187,13 +2187,13 @@
   }
 
   .calendarGrid {
-    gap: 4px;
+    gap: var(--space-1);
 
-    padding: 0 8px 10px;
+    padding: 0 var(--space-2) 10px;
   }
 
   .dayName {
-    padding: 12px 0;
+    padding: var(--space-3) 0;
 
     font-size: 12px;
   }
@@ -2203,7 +2203,7 @@
 
     aspect-ratio: 1 / 1.6;
 
-    border-radius: 8px;
+    border-radius: var(--radius-sm);
   }
 
   .dateNum {
@@ -2219,7 +2219,7 @@
   .eventItemPersonal,
   .eventItemType3,
   .eventItemType4 {
-    padding: 4px 3px;
+    padding: var(--space-1) 3px;
 
     font-size: 9px;
 
@@ -2233,7 +2233,7 @@
 
 @media (max-width: 480px) {
   .calendarHeader {
-    padding: 12px 8px;
+    padding: var(--space-3) var(--space-2);
     gap: 6px;
   }
 
@@ -2242,7 +2242,7 @@
 
     font-size: 14px;
 
-    border-radius: 8px;
+    border-radius: var(--radius-sm);
   }
 
   .navButtons {
@@ -2264,7 +2264,7 @@
   .todayBtn {
     min-height: 29px;
 
-    padding: 0 8px;
+    padding: 0 var(--space-2);
 
     font-size: 10px;
 
@@ -2274,7 +2274,7 @@
   .calendarGrid {
     gap: 3px;
 
-    padding: 0 5px 8px;
+    padding: 0 5px var(--space-2);
   }
 
   .dayName {
@@ -2299,7 +2299,7 @@
 
     gap: 2px;
 
-    margin-bottom: 4px;
+    margin-bottom: var(--space-1);
   }
 
   .dateNum {
@@ -2351,6 +2351,135 @@
   }
 }
 
+/* 루트 화면 일정 탭: 일정이 많은 주는 자연스럽게 높이를 늘려 표시 */
+.calendarFitViewport {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: max-content;
+  min-height: 100%;
+  max-width: min(100%, 1760px);
+  margin: 0 auto;
+  overflow: visible;
+}
+
+.calendarFitViewport .calendarHeader {
+  flex: 0 0 auto;
+  padding: clamp(10px, 1.3vh, 16px) clamp(14px, 1.4vw, 22px);
+}
+
+.calendarFitViewport .calendarWeekdayGrid {
+  flex: 0 0 auto;
+  gap: 6px;
+  padding: 0 12px;
+}
+
+.calendarFitViewport .calendarWeekdayGrid .dayName {
+  padding: 10px 0 8px;
+}
+
+.calendarFitViewport .calendarDateGrid {
+  flex: 0 0 auto;
+  height: max-content;
+  min-height: max-content;
+  align-content: start;
+  grid-template-rows: repeat(var(--calendar-week-count, 6), minmax(136px, max-content));
+  gap: clamp(4px, 0.35vw, 6px);
+  padding: 0 12px 12px;
+}
+
+.calendarFitViewport .calendarDateGrid .dateCell {
+  height: auto;
+  min-height: 0;
+  padding: clamp(5px, 0.55vw, 8px);
+  aspect-ratio: auto;
+}
+
+.calendarFitViewport .calendarLoadingMessage {
+  grid-area: 1 / 1 / -1 / -1;
+  align-self: center;
+  justify-self: center;
+  margin: 0;
+  padding: 24px;
+}
+
+@media (max-width: 768px) {
+  .calendarFitViewport .calendarLoadingDateGrid {
+    display: grid;
+    min-height: 50vh;
+    place-items: center;
+  }
+
+  .calendarFitViewport .calendarLoadingMessage {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    justify-self: center;
+    text-align: center;
+  }
+}
+
+.calendarFitViewport .calendarDateGrid .dateHeader {
+  gap: 4px;
+  margin-bottom: 5px;
+}
+
+.calendarFitViewport .breakDayImage {
+  max-width: 70%;
+  max-height: 92px;
+  min-width: 50px;
+  min-height: 50px;
+}
+
+.calendarHeader .floatingMenuContainer {
+  position: relative;
+  right: auto;
+  bottom: auto;
+  z-index: 1002;
+}
+
+.calendarHeader .searchFloatingBtn {
+  position: static;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+}
+
+.calendarHeader .floatingMenu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  bottom: auto;
+  z-index: 1003;
+  margin: 0;
+}
+
+@media (max-width: 768px) {
+  .calendarFitViewport {
+    display: block;
+    height: auto;
+    min-height: 0;
+    max-width: 100%;
+    overflow: hidden;
+  }
+
+  .calendarFitViewport .calendarDateGrid {
+    display: grid;
+    flex: none;
+    grid-template-rows: none;
+  }
+
+  .calendarFitViewport .calendarDateGrid .dateCell {
+    aspect-ratio: 1 / 1.6;
+  }
+}
+
+@media (max-width: 480px) {
+  .calendarFitViewport .calendarDateGrid .dateCell {
+    aspect-ratio: 1 / 1.85;
+  }
+}
+
 /* =========================================
    해블린 일정 수정창 리디자인 V1
 ========================================= */
@@ -2364,17 +2493,17 @@
 
   padding: 0;
 
-  background: #ffffff;
+  background: var(--color-surface);
 
   border: 1px solid #dde1fa;
-  border-radius: 20px;
+  border-radius: var(--radius-dialog);
 
   box-shadow: 0 20px 60px rgba(52, 56, 83, 0.22);
 
   overflow-y: auto;
   overscroll-behavior: contain;
 
-  color: #343853;
+  color: var(--color-ink);
 
   font-family: "Pretendard", "Noto Sans KR", sans-serif;
 }
@@ -2387,20 +2516,20 @@
   display: flex;
   align-items: center;
 
-  gap: 12px;
+  gap: var(--space-3);
 
   margin: 0;
-  padding: 22px 24px;
+  padding: 22px var(--space-5);
 
-  background: #f8f9ff;
+  background: var(--color-brand-soft);
 
-  border-bottom: 1px solid #e5e8f7;
+  border-bottom: 1px solid var(--color-border);
 }
 
 .editModal .modalHeader h3 {
   margin: 0;
 
-  color: #343853;
+  color: var(--color-ink);
 
   font-size: 20px;
   font-weight: 800;
@@ -2422,12 +2551,12 @@
 
   padding: 0;
 
-  background: #ffffff;
+  background: var(--color-surface);
 
   border: 1px solid #e0e4f5;
   border-radius: 10px;
 
-  color: #777eaa;
+  color: var(--color-text-secondary);
 
   font-size: 24px;
 
@@ -2438,7 +2567,7 @@
 
 .editModal .closeBtn:hover {
   background: #e9ebff;
-  color: #5967b4;
+  color: var(--color-brand-strong);
 }
 
 /* =========================================
@@ -2451,15 +2580,15 @@
 
   gap: 18px;
 
-  padding: 24px;
+  padding: var(--space-5);
 
-  background: #ffffff;
+  background: var(--color-surface);
 }
 
 .editModal .modalBody h4 {
-  margin: 0 0 12px;
+  margin: 0 0 var(--space-3);
 
-  color: #454b70;
+  color: var(--color-ink-soft);
 
   font-size: 14px;
   font-weight: 800;
@@ -2473,9 +2602,9 @@
   margin: 0;
   padding: 18px;
 
-  background: #f8f9ff;
+  background: var(--color-brand-soft);
 
-  border: 1px solid #e3e6f7;
+  border: 1px solid var(--color-border);
   border-radius: 14px;
 }
 
@@ -2485,22 +2614,22 @@
   display: flex;
   flex-wrap: wrap;
 
-  gap: 8px;
+  gap: var(--space-2);
 
-  margin: 12px 0 0;
+  margin: var(--space-3) 0 0;
 }
 
 .editModal .broadcastTimeChip {
   height: 34px;
 
-  padding: 5px 8px 5px 12px;
+  padding: 5px var(--space-2) 5px var(--space-3);
 
   background: #e9ebff;
 
   border: 1px solid #d7dcfa;
   border-radius: 9px;
 
-  color: #5967b4;
+  color: var(--color-brand-strong);
 
   font-size: 13px;
   font-weight: 800;
@@ -2510,7 +2639,7 @@
   width: 20px;
   height: 20px;
 
-  color: #777eaa;
+  color: var(--color-text-secondary);
 
   font-size: 18px;
 }
@@ -2528,7 +2657,7 @@
   display: flex;
   align-items: center;
 
-  gap: 8px;
+  gap: var(--space-2);
 
   margin-bottom: 0;
 }
@@ -2541,12 +2670,12 @@
 
   padding: 10px 13px;
 
-  background: #ffffff;
+  background: var(--color-surface);
 
   border: 1px solid #dce1f3;
   border-radius: 10px;
 
-  color: #343853;
+  color: var(--color-ink);
 
   font-size: 13px;
   font-weight: 500;
@@ -2577,12 +2706,12 @@
 
   padding: 0 17px;
 
-  background: #6875c4;
+  background: var(--color-brand);
 
-  border: 1px solid #6875c4;
+  border: 1px solid var(--color-brand);
   border-radius: 10px;
 
-  color: #ffffff;
+  color: var(--color-surface);
 
   font-size: 13px;
   font-weight: 700;
@@ -2593,7 +2722,7 @@
 }
 
 .editModal .addEventBtn:hover {
-  background: #5967b4;
+  background: var(--color-brand-strong);
 }
 
 /* =========================================
@@ -2607,14 +2736,14 @@
 
   flex-wrap: wrap;
 
-  gap: 12px;
+  gap: var(--space-3);
 
   margin: 0;
   padding: 18px 18px 0;
 
-  background: #f8f9ff;
+  background: var(--color-brand-soft);
 
-  border: 1px solid #e3e6f7;
+  border: 1px solid var(--color-border);
   border-bottom: none;
   border-radius: 14px 14px 0 0;
 }
@@ -2634,7 +2763,7 @@
   min-width: 36px;
   height: 32px;
 
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
 
   font-size: 12px;
   font-weight: 800;
@@ -2656,7 +2785,7 @@
   display: flex;
   flex-direction: column;
 
-  gap: 8px;
+  gap: var(--space-2);
 
   max-height: 220px;
 
@@ -2679,14 +2808,14 @@
   align-items: center;
   justify-content: space-between;
 
-  gap: 12px;
+  gap: var(--space-3);
 
   margin: 0;
   padding: 7px 13px;
 
   border-radius: 10px;
 
-  color: #343853;
+  color: var(--color-ink);
 
   font-size: 13px;
   font-weight: 700;
@@ -2718,7 +2847,7 @@
 }
 
 .editModal .deleteEventBtn:hover {
-  background: #ffffff;
+  background: var(--color-surface);
   color: #e33d65;
 }
 
@@ -2727,25 +2856,25 @@
 ========================================= */
 
 .editModal .paginationControls {
-  gap: 12px;
+  gap: var(--space-3);
 
-  margin-top: 12px;
+  margin-top: var(--space-3);
 
-  color: #777eaa;
+  color: var(--color-text-secondary);
 
   font-size: 12px;
   font-weight: 700;
 }
 
 .editModal .pageBtn {
-  padding: 8px 14px;
+  padding: var(--space-2) 14px;
 
   background: #e9ebff;
 
   border: 1px solid #d7dcfa;
   border-radius: 9px;
 
-  color: #5967b4;
+  color: var(--color-brand-strong);
 
   font-size: 12px;
   font-weight: 700;
@@ -2771,14 +2900,14 @@
   margin: 0;
   padding: 18px;
 
-  background: #f8f9ff;
+  background: var(--color-brand-soft);
 
-  border: 1px solid #e3e6f7;
+  border: 1px solid var(--color-border);
   border-radius: 14px;
 }
 
 .editModal .memoHeader {
-  margin-bottom: 12px;
+  margin-bottom: var(--space-3);
 }
 
 .editModal .memoHeader h4 {
@@ -2791,12 +2920,12 @@
 
   padding: 13px;
 
-  background: #ffffff;
+  background: var(--color-surface);
 
   border: 1px solid #dce1f3;
   border-radius: 10px;
 
-  color: #343853;
+  color: var(--color-ink);
 
   font-size: 13px;
   line-height: 1.6;
@@ -2817,7 +2946,7 @@
 
   border: 1px solid #e5e7f1;
 
-  color: #777eaa;
+  color: var(--color-text-secondary);
 }
 
 /* 메모 수정 버튼 */
@@ -2830,7 +2959,7 @@
   border: 1px solid #d7dcfa;
   border-radius: 9px;
 
-  color: #5967b4;
+  color: var(--color-brand-strong);
 
   font-size: 12px;
   font-weight: 700;
@@ -2850,13 +2979,13 @@
 
   flex-shrink: 0;
 
-  gap: 8px;
+  gap: var(--space-2);
 
   margin-right: 0;
 }
 
 .editModal .toggleLabel {
-  color: #777eaa;
+  color: var(--color-text-secondary);
 
   font-size: 12px;
   font-weight: 800;
@@ -2867,7 +2996,7 @@
 }
 
 .editModal .toggleSwitch input:focus-visible + .slider {
-  outline: 2px solid #6875c4;
+  outline: 2px solid var(--color-brand);
   outline-offset: 3px;
 }
 
@@ -2877,28 +3006,28 @@
   margin: 0;
   padding: 18px;
 
-  background: #f8f9ff;
+  background: var(--color-brand-soft);
 
-  border: 1px solid #e3e6f7;
+  border: 1px solid var(--color-border);
   border-radius: 14px;
 }
 
 .editModal .imageSelectBtn {
   padding: 10px 15px;
 
-  background: #6875c4;
+  background: var(--color-brand);
 
   border: none;
   border-radius: 10px;
 
-  color: #ffffff;
+  color: var(--color-surface);
 
   font-size: 13px;
   font-weight: 700;
 }
 
 .editModal .imageSelectBtn:hover {
-  background: #5967b4;
+  background: var(--color-brand-strong);
 }
 
 .editModal .imageOptionsContainer {
@@ -2907,21 +3036,21 @@
 
   gap: 10px;
 
-  margin-top: 12px;
+  margin-top: var(--space-3);
 }
 
 .editModal .imageOptionItem {
   width: 65px;
   height: 65px;
 
-  background: #ffffff;
+  background: var(--color-surface);
 
-  border: 2px solid #e3e6f7;
-  border-radius: 12px;
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-control);
 }
 
 .editModal .imageOptionItem.selectedImage {
-  border-color: #6875c4;
+  border-color: var(--color-brand);
 
   box-shadow: 0 0 0 3px rgba(104, 117, 196, 0.15);
 }
@@ -2935,11 +3064,11 @@
   bottom: 0;
 
   margin: 0;
-  padding: 16px 24px;
+  padding: var(--space-4) var(--space-5);
 
-  background: #ffffff;
+  background: var(--color-surface);
 
-  border-top: 1px solid #e5e8f7;
+  border-top: 1px solid var(--color-border);
 
   text-align: right;
 
@@ -2949,14 +3078,14 @@
 .editModal .saveBtn {
   min-height: 43px;
 
-  padding: 0 24px;
+  padding: 0 var(--space-5);
 
-  background: #6875c4;
+  background: var(--color-brand);
 
   border: none;
   border-radius: 11px;
 
-  color: #ffffff;
+  color: var(--color-surface);
 
   font-size: 13px;
   font-weight: 800;
@@ -2969,7 +3098,7 @@
 }
 
 .editModal .saveBtn:hover {
-  background: #5967b4;
+  background: var(--color-brand-strong);
 
   box-shadow: 0 5px 15px rgba(104, 117, 196, 0.25);
 }
@@ -2983,11 +3112,11 @@
     width: calc(100% - 24px);
     max-height: 92dvh;
 
-    border-radius: 16px;
+    border-radius: var(--radius-card);
   }
 
   .editModal .modalHeader {
-    gap: 8px;
+    gap: var(--space-2);
     padding: 17px 15px;
   }
 
@@ -3015,7 +3144,7 @@
   }
 
   .editModal .addEventBtn {
-    padding: 0 12px;
+    padding: 0 var(--space-3);
   }
 
   .editModal .modalFooter {
@@ -3068,7 +3197,7 @@
   flex: 1 1 auto;
   min-height: 0;
 
-  padding: 24px;
+  padding: var(--space-5);
 
   overflow-y: auto;
   overflow-x: hidden;
@@ -3099,15 +3228,15 @@
   justify-content: space-between;
 
   flex-wrap: wrap;
-  gap: 12px;
+  gap: var(--space-3);
 
   margin: 0;
 
-  padding: 18px 18px 12px;
+  padding: 18px 18px var(--space-3);
 
-  background: #f8f9ff;
+  background: var(--color-brand-soft);
 
-  border: 1px solid #e3e6f7;
+  border: 1px solid var(--color-border);
   border-bottom: none;
 
   border-radius: 14px 14px 0 0;
@@ -3119,15 +3248,15 @@
   display: flex;
   align-items: center;
 
-  gap: 8px;
+  gap: var(--space-2);
 
   margin: 0 0 18px;
 
   padding: 0 18px 18px;
 
-  background: #f8f9ff;
+  background: var(--color-brand-soft);
 
-  border: 1px solid #e3e6f7;
+  border: 1px solid var(--color-border);
   border-top: none;
 
   border-radius: 0 0 14px 14px;
@@ -3141,7 +3270,7 @@
   display: flex;
   flex-direction: column;
 
-  gap: 8px;
+  gap: var(--space-2);
 
   width: 100%;
 
@@ -3184,12 +3313,12 @@
   align-items: center;
   justify-content: center;
 
-  gap: 12px;
+  gap: var(--space-3);
 
   width: 100%;
   height: auto;
 
-  margin: 16px 0 0;
+  margin: var(--space-4) 0 0;
   padding: 0;
 
   clear: both;
@@ -3204,14 +3333,14 @@
 
   flex-shrink: 0;
 
-  padding: 8px 14px;
+  padding: var(--space-2) 14px;
 
   background: #e9ebff;
 
   border: 1px solid #d7dcfa;
   border-radius: 9px;
 
-  color: #5967b4;
+  color: var(--color-brand-strong);
 }
 
 /* =========================================
@@ -3229,9 +3358,9 @@
 
   padding: 18px;
 
-  background: #f8f9ff;
+  background: var(--color-brand-soft);
 
-  border: 1px solid #e3e6f7;
+  border: 1px solid var(--color-border);
   border-radius: 14px;
 
   box-sizing: border-box;
@@ -3249,11 +3378,11 @@
   width: 100%;
 
   margin: 0;
-  padding: 16px 24px;
+  padding: var(--space-4) var(--space-5);
 
-  background: #ffffff;
+  background: var(--color-surface);
 
-  border-top: 1px solid #e5e8f7;
+  border-top: 1px solid var(--color-border);
 
   box-sizing: border-box;
 }
@@ -3310,7 +3439,7 @@
     BlinkMacSystemFont,
     sans-serif;
 
-  color: #343853;
+  color: var(--color-ink);
 }
 
 /* 날짜 제목 */
@@ -3377,16 +3506,16 @@
 
   padding: 0;
 
-  background: #ffffff;
+  background: var(--color-surface);
 
   border: 1px solid #dde1fa;
-  border-radius: 20px;
+  border-radius: var(--radius-dialog);
 
   box-shadow: 0 20px 60px rgba(52, 56, 83, 0.22);
 
   overflow: hidden;
 
-  color: #343853;
+  color: var(--color-ink);
 
   font-family:
     "Pretendard",
@@ -3407,20 +3536,20 @@
 
   flex-shrink: 0;
 
-  gap: 12px;
+  gap: var(--space-3);
 
   margin: 0;
-  padding: 22px 24px;
+  padding: 22px var(--space-5);
 
-  background: #f8f9ff;
+  background: var(--color-brand-soft);
 
-  border-bottom: 1px solid #e5e8f7;
+  border-bottom: 1px solid var(--color-border);
 }
 
 .readOnlyModal .modalHeader h3 {
   margin: 0;
 
-  color: #343853;
+  color: var(--color-ink);
 
   font-size: 20px;
   font-weight: 800;
@@ -3442,12 +3571,12 @@
 
   padding: 0;
 
-  background: #ffffff;
+  background: var(--color-surface);
 
   border: 1px solid #e0e4f5;
   border-radius: 10px;
 
-  color: #777eaa;
+  color: var(--color-text-secondary);
 
   font-size: 24px;
 
@@ -3458,7 +3587,7 @@
 
 .readOnlyModal .closeBtn:hover {
   background: #e9ebff;
-  color: #5967b4;
+  color: var(--color-brand-strong);
 }
 
 /* =========================================
@@ -3471,7 +3600,7 @@
   flex: 1 1 auto;
   min-height: 0;
 
-  padding: 24px;
+  padding: var(--space-5);
 
   overflow-y: auto;
   overflow-x: hidden;
@@ -3490,16 +3619,16 @@
   margin: 0 0 18px;
   padding: 18px;
 
-  background: #f8f9ff;
+  background: var(--color-brand-soft);
 
-  border: 1px solid #e3e6f7;
+  border: 1px solid var(--color-border);
   border-radius: 14px;
 }
 
 .readOnlyModal .eventTimeSection h4 {
-  margin: 0 0 12px;
+  margin: 0 0 var(--space-3);
 
-  color: #454b70;
+  color: var(--color-ink-soft);
 
   font-size: 14px;
   font-weight: 800;
@@ -3509,7 +3638,7 @@
   display: flex;
   flex-wrap: wrap;
 
-  gap: 8px;
+  gap: var(--space-2);
 
   margin: 0;
 }
@@ -3522,14 +3651,14 @@
   width: auto;
   height: 34px;
 
-  padding: 5px 12px;
+  padding: 5px var(--space-3);
 
   background: #e9ebff;
 
   border: 1px solid #d7dcfa;
   border-radius: 9px;
 
-  color: #5967b4;
+  color: var(--color-brand-strong);
 
   font-size: 13px;
   font-weight: 800;
@@ -3544,16 +3673,16 @@
 .readOnlyModal .modalBody > div:not(.eventTimeSection):not(.memoSection) {
   padding: 18px;
 
-  background: #f8f9ff;
+  background: var(--color-brand-soft);
 
-  border: 1px solid #e3e6f7;
+  border: 1px solid var(--color-border);
   border-radius: 14px;
 }
 
 /* 일정 제목 */
 
 .readOnlyModal .modalBody h4 {
-  color: #454b70;
+  color: var(--color-ink-soft);
 
   font-size: 14px;
   font-weight: 800;
@@ -3565,7 +3694,7 @@
   display: flex;
   flex-direction: column;
 
-  gap: 8px;
+  gap: var(--space-2);
 
   list-style: none;
 }
@@ -3581,7 +3710,7 @@
 
   box-sizing: border-box;
 
-  color: #343853;
+  color: var(--color-ink);
 
   font-size: 13px;
   font-weight: 700;
@@ -3598,16 +3727,16 @@
 .readOnlyModal .memoSection {
   padding: 18px;
 
-  background: #f8f9ff;
+  background: var(--color-brand-soft);
 
-  border: 1px solid #e3e6f7;
+  border: 1px solid var(--color-border);
   border-radius: 14px;
 }
 
 .readOnlyModal .memoSection h4 {
   margin: 0;
 
-  color: #454b70;
+  color: var(--color-ink-soft);
 
   font-size: 14px;
   font-weight: 800;
@@ -3616,7 +3745,7 @@
 /* 메모 내용 */
 
 .readOnlyModal .memoSection > div {
-  border: 1px solid #e3e6f7;
+  border: 1px solid var(--color-border);
 
   font-size: 13px;
   font-weight: 500;
@@ -3632,9 +3761,9 @@
 ========================================= */
 
 .readOnlyModal .modalBody > div > h3 {
-  margin: 0 0 12px;
+  margin: 0 0 var(--space-3);
 
-  color: #777eaa;
+  color: var(--color-text-secondary);
 
   font-size: 18px;
   font-weight: 800;
@@ -3649,7 +3778,7 @@
   margin-left: auto;
   margin-right: auto;
 
-  border-radius: 12px;
+  border-radius: var(--radius-control);
 }
 
 /* =========================================
@@ -3664,11 +3793,11 @@
   width: 100%;
 
   margin: 0;
-  padding: 16px 24px;
+  padding: var(--space-4) var(--space-5);
 
-  background: #ffffff;
+  background: var(--color-surface);
 
-  border-top: 1px solid #e5e8f7;
+  border-top: 1px solid var(--color-border);
 
   text-align: right;
   box-sizing: border-box;
@@ -3677,14 +3806,14 @@
 .readOnlyModal .saveBtn {
   min-height: 43px;
 
-  padding: 0 24px;
+  padding: 0 var(--space-5);
 
-  background: #6875c4;
+  background: var(--color-brand);
 
   border: none;
   border-radius: 11px;
 
-  color: #ffffff;
+  color: var(--color-surface);
 
   font-size: 13px;
   font-weight: 800;
@@ -3697,7 +3826,7 @@
 }
 
 .readOnlyModal .saveBtn:hover {
-  background: #5967b4;
+  background: var(--color-brand-strong);
 
   box-shadow: 0 5px 15px rgba(104, 117, 196, 0.25);
 }
@@ -3711,7 +3840,7 @@
     width: calc(100% - 24px);
     max-height: 92dvh;
 
-    border-radius: 16px;
+    border-radius: var(--radius-card);
   }
 
   .readOnlyModal .modalHeader {

@@ -8,7 +8,7 @@
 
   padding: 20px;
 
-  background: linear-gradient(135deg, #e8f4ff 0%, #f8f9fa 50%, #fceeff 100%);
+  background: linear-gradient(135deg, #e8f4ff 0%, var(--color-canvas, #f7f8ff) 50%, #fceeff 100%);
 }
 
 /* 로그인 카드 */
@@ -21,7 +21,7 @@
 
   background: white;
 
-  border-radius: 20px;
+  border-radius: var(--radius-dialog, 20px);
 
   box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
 
@@ -42,8 +42,8 @@
 .header h1 {
   font-size: 26px;
   font-weight: 700;
-  color: #333;
-  margin-bottom: 8px;
+  color: var(--color-ink, #343853);
+  margin-bottom: var(--space-2, 8px);
 }
 
 .header p {
@@ -66,7 +66,7 @@
 .inputGroup label {
   display: block;
 
-  margin-bottom: 8px;
+  margin-bottom: var(--space-2, 8px);
 
   font-size: 14px;
   font-weight: 600;
@@ -93,7 +93,7 @@
 }
 
 .inputGroup input:focus {
-  border-color: #3498db;
+  border-color: var(--color-brand, #6875c4);
 
   box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.12);
 }
@@ -104,7 +104,7 @@
   width: 100%;
   height: 48px;
 
-  background: #3498db;
+  background: var(--color-brand, #6875c4);
 
   border: none;
   border-radius: 10px;
@@ -120,7 +120,7 @@
 }
 
 .loginButton:hover:not(:disabled) {
-  background: #2980b9;
+  background: var(--color-brand-strong, #5967b4);
 }
 
 .loginButton:disabled {
@@ -131,13 +131,13 @@
 /* 오류 메시지 */
 
 .error {
-  padding: 12px;
+  padding: var(--space-3, 12px);
 
   background: #fff0f0;
 
-  border-radius: 8px;
+  border-radius: var(--radius-sm, 8px);
 
-  color: #e74c3c;
+  color: var(--color-danger, #e5485d);
 
   font-size: 13px;
   text-align: center;
@@ -158,7 +158,7 @@
 }
 
 .backLink:hover {
-  color: #3498db;
+  color: var(--color-brand, #6875c4);
 }
 
 /* 모바일 */

@@ -54,15 +54,15 @@ const getEventItemClassName = (event) => {
 
 // 일정 종류별 색상
 const EVENT_COLORS = {
-  morning: "#d6eaff",
-  evening: "#ffcccc",
+  morning: "var(--color-event-morning)",
+  evening: "var(--color-event-evening)",
 
-  type1: "#d6eaff",
-  type2: "#ffcccc",
-  type3: "#e9ddff",
-  type4: "#d7f7e2",
+  type1: "var(--color-event-morning)",
+  type2: "var(--color-event-evening)",
+  type3: "var(--color-event-special)",
+  type4: "var(--color-event-other)",
 
-  personal: "#d4ff00",
+  personal: "var(--color-event-personal)",
 };
 
 const getEventColor = (event) => {
@@ -185,27 +185,27 @@ const ScheduleModal = ({ dateStr, data, onClose, onSave }) => {
     {
       value: "type1",
       label: "1",
-      color: "#d6eaff",
+      color: "var(--color-event-morning)",
     },
     {
       value: "type2",
       label: "2",
-      color: "#ffcccc",
+      color: "var(--color-event-evening)",
     },
     {
       value: "type3",
       label: "3",
-      color: "#e9ddff",
+      color: "var(--color-event-special)",
     },
     {
       value: "type4",
       label: "4",
-      color: "#d7f7e2",
+      color: "var(--color-event-other)",
     },
     {
       value: "personal",
       label: "개인",
-      color: "#d4ff00",
+      color: "var(--color-event-personal)",
     },
   ];
 

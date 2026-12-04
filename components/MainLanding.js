@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { Tabs } from "antd";
 import Link from "next/link";
 import styles from "../src/app/main.module.css";
@@ -61,12 +62,80 @@ function sortBroadcastTimes(times) {
     .sort((first, second) => toMinutes(first) - toMinutes(second));
 }
 
+function useDialogKeyboardAccess(isOpen, dialogRef, onClose) {
+  const closeHandler = useRef(onClose);
+  const returnFocusTo = useRef(null);
+
+  useEffect(() => {
+    closeHandler.current = onClose;
+  }, [onClose]);
+
+  useEffect(() => {
+    if (!isOpen) {
+      returnFocusTo.current?.focus?.();
+      returnFocusTo.current = null;
+      return undefined;
+    }
+
+    const dialog = dialogRef.current;
+    if (!dialog) return undefined;
+
+    returnFocusTo.current = document.activeElement;
+    const getFocusableElements = () =>
+      Array.from(
+        dialog.querySelectorAll(
+          'a[href], button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])',
+        ),
+      ).filter((element) => element.getClientRects().length > 0);
+
+    const initialTarget =
+      dialog.querySelector("[data-dialog-initial-focus]") ||
+      getFocusableElements()[0] ||
+      dialog;
+    initialTarget.focus();
+
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        closeHandler.current();
+        return;
+      }
+      if (event.key !== "Tab") return;
+
+      const focusableElements = getFocusableElements();
+      if (!focusableElements.length) {
+        event.preventDefault();
+        dialog.focus();
+        return;
+      }
+
+      const first = focusableElements[0];
+      const last = focusableElements[focusableElements.length - 1];
+      const activeIndex = focusableElements.indexOf(document.activeElement);
+      if (event.shiftKey && activeIndex <= 0) {
+        event.preventDefault();
+        last.focus();
+      } else if (
+        !event.shiftKey &&
+        (activeIndex === focusableElements.length - 1 || activeIndex === -1)
+      ) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [isOpen, dialogRef]);
+}
 
 export default function MainLanding() {
   const [activeTab, setActiveTab] = useState("home");
   const [profilePage, setProfilePage] = useState(1);
+  const [zoomedProfileImage, setZoomedProfileImage] = useState(null);
   const profileWheelLockUntil = useRef(0);
   const profileTouchStartY = useRef(null);
+  const profileImageDialogRef = useRef(null);
   const [live, setLive] = useState(null);
   const [admin, setAdmin] = useState(null);
   const [authLoading, setAuthLoading] = useState(true);
@@ -74,7 +143,9 @@ export default function MainLanding() {
   const [loggingOut, setLoggingOut] = useState(false);
   const [today, setToday] = useState(null);
   const [todaySchedule, setTodaySchedule] = useState(null);
-  const [galleryItem, setGalleryItem] = useState(null);
+  const [galleryItems, setGalleryItems] = useState([]);
+  const [galleryIndex, setGalleryIndex] = useState(0);
+  const [galleryPaused, setGalleryPaused] = useState(false);
   const [galleryLoading, setGalleryLoading] = useState(true);
   const [galleryError, setGalleryError] = useState(false);
   const [scheduleLoading, setScheduleLoading] = useState(true);
@@ -87,12 +158,23 @@ export default function MainLanding() {
   const [songbookCategory, setSongbookCategory] = useState("전체");
   const [songbookSelectedSong, setSongbookSelectedSong] = useState(null);
   const [songbookPanelView, setSongbookPanelView] = useState("form");
+  const [songbookForm, setSongbookForm] = useState({
+    category: "",
+    artist: "",
+    title: "",
+    note: "",
+    imageUrl: "",
+  });
+  const [songbookSaving, setSongbookSaving] = useState(false);
+  const [songbookFormMessage, setSongbookFormMessage] = useState("");
+  const [songbookFormError, setSongbookFormError] = useState("");
   const [privacyOpen, setPrivacyOpen] = useState(false);
   const [galleryFormOpen, setGalleryFormOpen] = useState(false);
+  const privacyDialogRef = useRef(null);
+  const galleryDialogRef = useRef(null);
   const [gallerySaving, setGallerySaving] = useState(false);
   const [galleryFormError, setGalleryFormError] = useState("");
   const [galleryForm, setGalleryForm] = useState({
-    nickname: "",
     imageUrl: "",
     postUrl: "",
   });
@@ -164,13 +246,13 @@ export default function MainLanding() {
   useEffect(() => {
     let active = true;
 
-    fetch("/api/home-gallery/random", { cache: "no-store" })
+    fetch("/api/home-gallery", { cache: "no-store" })
       .then((response) => {
-        if (!response.ok) throw new Error("홈 이미지를 불러오지 못했습니다.");
+        if (!response.ok) throw new Error("홈 이미지 목록을 불러오지 못했습니다.");
         return response.json();
       })
-      .then(({ item }) => {
-        if (active) setGalleryItem(item);
+      .then(({ items }) => {
+        if (active) setGalleryItems(Array.isArray(items) ? items : []);
       })
       .catch((error) => {
         console.error("Home gallery error:", error);
@@ -184,6 +266,14 @@ export default function MainLanding() {
       active = false;
     };
   }, []);
+
+  useEffect(() => {
+    if (galleryItems.length < 2 || galleryPaused) return undefined;
+    const timer = window.setInterval(() => {
+      setGalleryIndex((index) => (index + 1) % galleryItems.length);
+    }, 2500);
+    return () => window.clearInterval(timer);
+  }, [galleryItems.length, galleryPaused]);
 
   const scheduleDateKey = today?.key;
   const [scheduleYear, scheduleMonth] = scheduleDateKey?.split("-") || [];
@@ -243,23 +333,13 @@ export default function MainLanding() {
     };
   }, []);
 
-  useEffect(() => {
-    if (!privacyOpen) return;
-    const closeOnEscape = (event) => {
-      if (event.key === "Escape") setPrivacyOpen(false);
-    };
-    window.addEventListener("keydown", closeOnEscape);
-    return () => window.removeEventListener("keydown", closeOnEscape);
-  }, [privacyOpen]);
-
-  useEffect(() => {
-    if (!galleryFormOpen) return;
-    const closeOnEscape = (event) => {
-      if (event.key === "Escape" && !gallerySaving) setGalleryFormOpen(false);
-    };
-    window.addEventListener("keydown", closeOnEscape);
-    return () => window.removeEventListener("keydown", closeOnEscape);
-  }, [galleryFormOpen, gallerySaving]);
+  useDialogKeyboardAccess(privacyOpen, privacyDialogRef, () => setPrivacyOpen(false));
+  useDialogKeyboardAccess(galleryFormOpen, galleryDialogRef, () => {
+    if (!gallerySaving) setGalleryFormOpen(false);
+  });
+  useDialogKeyboardAccess(Boolean(zoomedProfileImage), profileImageDialogRef, () => {
+    setZoomedProfileImage(null);
+  });
 
   async function handleGlobalLogout() {
     if (loggingOut) return;
@@ -292,13 +372,43 @@ export default function MainLanding() {
       const data = await response.json();
       if (!response.ok)
         throw new Error(data.error || "이미지 등록에 실패했습니다.");
-      setGalleryItem(data.item);
-      setGalleryForm({ nickname: "", imageUrl: "", postUrl: "" });
+      setGalleryItems((items) => [data.item, ...items]);
+      setGalleryIndex(0);
+      setGalleryForm({ imageUrl: "", postUrl: "" });
       setGalleryFormOpen(false);
     } catch (error) {
       setGalleryFormError(error.message || "이미지를 등록하지 못했습니다.");
     } finally {
       setGallerySaving(false);
+    }
+  }
+
+  async function handleSongbookSubmit(event) {
+    event.preventDefault();
+    if (songbookSaving) return;
+
+    setSongbookSaving(true);
+    setSongbookFormMessage("");
+    setSongbookFormError("");
+    try {
+      const response = await fetch("/api/songbook", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(songbookForm),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "곡을 등록하지 못했어요.");
+
+      const listResponse = await fetch("/api/songbook", { cache: "no-store" });
+      const listData = await listResponse.json();
+      if (!listResponse.ok) throw new Error(listData.error || "등록한 곡 목록을 불러오지 못했어요.");
+      setSongbookSongs(listData.songs || []);
+      setSongbookForm({ category: "", artist: "", title: "", note: "", imageUrl: "" });
+      setSongbookFormMessage("노래책에 추가했어요.");
+    } catch (error) {
+      setSongbookFormError(error.message || "곡을 등록하지 못했어요.");
+    } finally {
+      setSongbookSaving(false);
     }
   }
 
@@ -320,7 +430,13 @@ export default function MainLanding() {
 
   const songbookCategories = [
     "전체",
-    ...new Set(songbookSongs.map((song) => song.category).filter(Boolean)),
+    ...new Set([
+      "POP",
+      "K-POP",
+      "J-POP",
+      "기타",
+      ...songbookSongs.map((song) => song.category).filter(Boolean),
+    ]),
   ];
   const normalizedSongbookSearch = songbookSearch.trim().toLocaleLowerCase();
   const visibleSongbookSongs = songbookSongs.filter((song) => {
@@ -538,6 +654,14 @@ export default function MainLanding() {
             <aside
               className={styles.homeFanartSpace}
               aria-label="팬아트와 방송 캡처"
+              onMouseEnter={() => setGalleryPaused(true)}
+              onMouseLeave={() => setGalleryPaused(false)}
+              onFocusCapture={() => setGalleryPaused(true)}
+              onBlurCapture={(event) => {
+                if (!event.currentTarget.contains(event.relatedTarget)) {
+                  setGalleryPaused(false);
+                }
+              }}
             >
               {admin && (
                 <button
@@ -551,26 +675,45 @@ export default function MainLanding() {
                   + 이미지 등록
                 </button>
               )}
-              {galleryItem && (
+              {galleryItems[galleryIndex] && (
                 <a
                   className={styles.homeGalleryLink}
-                  href={galleryItem.post_url}
+                  href={galleryItems[galleryIndex].post_url}
                   target="_blank"
                   rel="noreferrer"
-                  aria-label={`${galleryItem.nickname}님의 이미지 원 게시글 새 탭에서 열기`}
+                  aria-label="이미지 원 게시글 새 탭에서 열기"
                 >
                   <img
                     className={styles.homeGalleryImage}
-                    src={galleryItem.image_url}
-                    alt={`${galleryItem.nickname}님의 이미지`}
+                    key={galleryItems[galleryIndex].image_url}
+                    src={galleryItems[galleryIndex].image_url}
+                    alt="등록된 팬아트 또는 방송 캡처"
                     referrerPolicy="no-referrer"
                   />
-                  <span className={styles.homeGalleryCredit}>
-                    {galleryItem.nickname}
-                  </span>
                 </a>
               )}
-              {!galleryItem && (
+              {galleryItems.length > 1 && (
+                <div className={styles.homeGalleryControls} aria-label="이미지 슬라이드">
+                  <button
+                    type="button"
+                    aria-label="이전 이미지"
+                    onClick={() => setGalleryIndex((index) => (index - 1 + galleryItems.length) % galleryItems.length)}
+                  >
+                    ‹
+                  </button>
+                  <span aria-live="polite">
+                    {galleryIndex + 1} / {galleryItems.length}
+                  </span>
+                  <button
+                    type="button"
+                    aria-label="다음 이미지"
+                    onClick={() => setGalleryIndex((index) => (index + 1) % galleryItems.length)}
+                  >
+                    ›
+                  </button>
+                </div>
+              )}
+              {galleryItems.length === 0 && (
                 <p className={styles.homeGalleryMessage} aria-live="polite">
                   {galleryLoading
                     ? "이미지를 불러오고 있어요."
@@ -666,23 +809,53 @@ export default function MainLanding() {
                       <p>CHARACTER ARCHIVE</p>
                     </div> */}
                     <figure className={styles.profileCharacterFrame}>
-                      <img
-                        src={characterProfileImage.src}
-                        alt="해블린 캐릭터 프로필"
-                        width={characterProfileImage.width}
-                        height={characterProfileImage.height}
-                      />
+                      <button
+                        className={styles.profileImageZoom}
+                        type="button"
+                        aria-label="해블린 캐릭터 프로필 이미지 크게 보기"
+                        onClick={() =>
+                          setZoomedProfileImage({
+                            src: characterProfileImage.src,
+                            alt: "해블린 캐릭터 프로필",
+                          })
+                        }
+                      >
+                        <img
+                          src={characterProfileImage.src}
+                          alt=""
+                          width={characterProfileImage.width}
+                          height={characterProfileImage.height}
+                        />
+                        <span className={styles.profileImageZoomHint} aria-hidden="true">
+                          크게 보기
+                        </span>
+                      </button>
                     </figure>
                   </div>
                 ) : (
                   <div className={styles.profileFanCharacterPage}>
                     <figure className={styles.profileFanImageFrame}>
-                      <img
-                        src={fanCharacterImage.src}
-                        alt="해블린의 팬 캐릭터 디그단 소개 이미지"
-                        width={fanCharacterImage.width}
-                        height={fanCharacterImage.height}
-                      />
+                      <button
+                        className={styles.profileImageZoom}
+                        type="button"
+                        aria-label="디그단 소개 이미지 크게 보기"
+                        onClick={() =>
+                          setZoomedProfileImage({
+                            src: fanCharacterImage.src,
+                            alt: "해블린의 팬 캐릭터 디그단 소개 이미지",
+                          })
+                        }
+                      >
+                        <img
+                          src={fanCharacterImage.src}
+                          alt=""
+                          width={fanCharacterImage.width}
+                          height={fanCharacterImage.height}
+                        />
+                        <span className={styles.profileImageZoomHint} aria-hidden="true">
+                          크게 보기
+                        </span>
+                      </button>
                     </figure>
                     <div className={styles.profileFanInfo}>
                       <p className={styles.profileFanEyebrow}>FAN CHARACTER</p>
@@ -832,26 +1005,94 @@ export default function MainLanding() {
                       <p className={styles.songbookDetailArtist}>{songbookSelectedSong.artist}</p>
                       {songbookSelectedSong.note && <p className={styles.songbookDetailNote}>{songbookSelectedSong.note}</p>}
                       {admin && (
-                        <a
+                        <button
                           className={styles.songbookSheetLink}
-                          href="https://docs.google.com/spreadsheets/d/1CjI4G-rBRz6ZTvuIDSq0YiPO_s7CCC8-00uTbJ65Bc4/edit?gid=0#gid=0"
-                          target="_blank"
-                          rel="noreferrer"
+                          type="button"
+                          onClick={() => {
+                            setSongbookSelectedSong(null);
+                            setSongbookPanelView("form");
+                            setSongbookFormMessage("");
+                            setSongbookFormError("");
+                          }}
                         >
                           <span>
-                            <strong>표지 바꾸기</strong>
-                            <small>노래책 시트에서 이미지 주소를 수정해요.</small>
+                            <strong>새 노래 등록</strong>
+                            <small>노래책에 곡을 추가해요.</small>
                           </span>
-                          <span className={styles.songbookSheetArrow} aria-hidden="true">↗</span>
-                        </a>
+                          <span className={styles.songbookSheetArrow} aria-hidden="true">＋</span>
+                        </button>
                       )}
                     </div>
                   ) : admin ? (
-                    <div className={styles.songbookAdminHeading}>
-                      <span>ADMIN</span>
-                      <h2>표지 등록</h2>
-                      <p>Google 시트의 ‘이미지 주소’ 열에 표지 주소를 넣어 주세요.</p>
-                    </div>
+                    <>
+                      <div className={styles.songbookAdminHeading}>
+                        <span>ADMIN</span>
+                        <h2>노래 추가</h2>
+                        <p>노래 정보를 입력하면 노래책에 바로 등록돼요.</p>
+                      </div>
+                      <form className={styles.songbookForm} onSubmit={handleSongbookSubmit}>
+                        <label>
+                          분류 *
+                          <select
+                            value={songbookForm.category}
+                            onChange={(event) => setSongbookForm({ ...songbookForm, category: event.target.value })}
+                            required
+                          >
+                            <option value="" disabled>분류 선택</option>
+                            {["POP", "K-POP", "J-POP", "기타"].map((category) => (
+                              <option key={category} value={category}>{category}</option>
+                            ))}
+                          </select>
+                        </label>
+                        <label>
+                          가수 *
+                          <input
+                            type="text"
+                            value={songbookForm.artist}
+                            onChange={(event) => setSongbookForm({ ...songbookForm, artist: event.target.value })}
+                            maxLength={200}
+                            required
+                          />
+                        </label>
+                        <label>
+                          제목 *
+                          <input
+                            type="text"
+                            value={songbookForm.title}
+                            onChange={(event) => setSongbookForm({ ...songbookForm, title: event.target.value })}
+                            maxLength={300}
+                            required
+                          />
+                        </label>
+                        <label>
+                          비고 <span>(선택)</span>
+                          <textarea
+                            value={songbookForm.note}
+                            onChange={(event) => setSongbookForm({ ...songbookForm, note: event.target.value })}
+                            maxLength={1000}
+                            rows={3}
+                            placeholder="곡에 덧붙일 내용을 입력해 주세요."
+                          />
+                        </label>
+                        <label>
+                          앨범 표지 <span>(선택)</span>
+                          <input
+                            type="url"
+                            value={songbookForm.imageUrl}
+                            onChange={(event) => setSongbookForm({ ...songbookForm, imageUrl: event.target.value })}
+                            placeholder="https://..."
+                          />
+                        </label>
+                        {songbookFormError && <p className={styles.songbookArtworkError} role="alert">{songbookFormError}</p>}
+                        {songbookFormMessage && <p className={styles.songbookFormSuccess} role="status">{songbookFormMessage}</p>}
+                        <div className={styles.songbookFormFooter}>
+                          <p>* 분류, 가수, 제목은 필수 입력이에요.</p>
+                          <button type="submit" disabled={songbookSaving}>
+                            {songbookSaving ? "등록 중..." : "노래 추가"}
+                          </button>
+                        </div>
+                      </form>
+                    </>
                   ) : null}
                 </aside>
               )}
@@ -911,6 +1152,39 @@ export default function MainLanding() {
         </div>
       </footer>
 
+      {zoomedProfileImage && typeof document !== "undefined" &&
+        createPortal(
+          <div
+            className={styles.profileImageLightbox}
+            onClick={(event) => {
+              if (event.target === event.currentTarget) {
+                setZoomedProfileImage(null);
+              }
+            }}
+          >
+            <div
+              className={styles.profileImageDialog}
+              role="dialog"
+              aria-modal="true"
+              aria-label="확대 이미지"
+              tabIndex={-1}
+              ref={profileImageDialogRef}
+            >
+              <button
+                className={styles.profileImageClose}
+                type="button"
+                aria-label="이미지 확대 보기 닫기"
+                data-dialog-initial-focus
+                onClick={() => setZoomedProfileImage(null)}
+              >
+                ×
+              </button>
+              <img src={zoomedProfileImage.src} alt={zoomedProfileImage.alt} />
+            </div>
+          </div>,
+          document.body,
+        )}
+
       {privacyOpen && (
         <div
           className={styles.privacyBackdrop}
@@ -920,9 +1194,11 @@ export default function MainLanding() {
         >
           <section
             className={styles.privacyDialog}
+            ref={privacyDialogRef}
             role="dialog"
             aria-modal="true"
             aria-labelledby="about-title"
+            tabIndex={-1}
           >
             <div className={styles.privacyDialogHeader}>
               <div>
@@ -932,6 +1208,7 @@ export default function MainLanding() {
               <button
                 type="button"
                 className={styles.privacyClose}
+                data-dialog-initial-focus
                 onClick={() => setPrivacyOpen(false)}
                 aria-label="이 사이트에 대하여 닫기"
               >
@@ -947,8 +1224,7 @@ export default function MainLanding() {
               <h3>일정과 홈 이미지</h3>
               <p>
                 방송 일정과 홈에 소개하는 팬아트·방송 캡처는 관리자가 직접
-                등록하고 관리해요. 이미지 등록에는 작가 닉네임, 이미지 주소,
-                원 게시글 주소를 사용하며, 닉네임은 홈 이미지에 함께 표시해요.
+                등록하고 관리해요. 이미지 주소와 원 게시글 주소를 사용하며,
                 이미지를 누르면 원 게시글이 새 탭으로 열려요.
               </p>
               <h3>관리자 로그인</h3>
@@ -990,9 +1266,11 @@ export default function MainLanding() {
         >
           <section
             className={styles.galleryDialog}
+            ref={galleryDialogRef}
             role="dialog"
             aria-modal="true"
             aria-labelledby="gallery-dialog-title"
+            tabIndex={-1}
           >
             <div className={styles.privacyDialogHeader}>
               <div>
@@ -1011,24 +1289,10 @@ export default function MainLanding() {
             </div>
             <form className={styles.galleryForm} onSubmit={handleGallerySubmit}>
               <label>
-                닉네임
-                <input
-                  type="text"
-                  value={galleryForm.nickname}
-                  onChange={(event) =>
-                    setGalleryForm({
-                      ...galleryForm,
-                      nickname: event.target.value,
-                    })
-                  }
-                  maxLength={100}
-                  required
-                />
-              </label>
-              <label>
                 이미지 링크
                 <input
                   type="url"
+                  data-dialog-initial-focus
                   value={galleryForm.imageUrl}
                   onChange={(event) =>
                     setGalleryForm({

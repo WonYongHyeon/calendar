@@ -2,13 +2,13 @@ import styles from "./Calendar.module.css";
 import { BREAK_DAY_IMAGES } from "./images";
 
 const EVENT_COLORS = {
-  morning: "#d6eaff",
-  evening: "#ffcccc",
-  type1: "#d6eaff",
-  type2: "#ffcccc",
-  type3: "#e9ddff",
-  type4: "#d7f7e2",
-  personal: "#d4ff00",
+  morning: "var(--color-event-morning)",
+  evening: "var(--color-event-evening)",
+  type1: "var(--color-event-morning)",
+  type2: "var(--color-event-evening)",
+  type3: "var(--color-event-special)",
+  type4: "var(--color-event-other)",
+  personal: "var(--color-event-personal)",
 };
 
 export default function ScheduleReadOnlyModal({ dateStr, data, onClose }) {
