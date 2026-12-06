@@ -406,6 +406,18 @@ function WeeklySchedule() {
         </div>
       </div>
 
+      <div
+        className="schedule-load-status"
+        role={error ? "alert" : "status"}
+        aria-live="polite"
+      >
+        {loading
+          ? "일정을 불러오는 중..."
+          : error
+            ? "일정을 불러오지 못했어요. 잠시 후 다시 확인해 주세요."
+            : ""}
+      </div>
+
       {/* 주간 달력 */}
 
       <div className="schedule-scroll">
@@ -471,11 +483,7 @@ function WeeklySchedule() {
                 {/* 일정 */}
 
                 <div className="day-content">
-                  {loading ? (
-                    <span className="empty-text">불러오는 중</span>
-                  ) : error ? (
-                    <span className="empty-text">불러오기 실패</span>
-                  ) : events.length === 0 ? (
+                  {loading || error ? null : events.length === 0 ? (
                     <span className="empty-text">일정 없음</span>
                   ) : (
                     <>

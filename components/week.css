@@ -98,6 +98,23 @@ button {
   box-shadow: 0 4px 20px var(--cafe-shadow);
 }
 
+/* 835px 대문 안에서 주간 달력에 폭을 조금 더 배정 */
+.schedule-section {
+  padding-right: 10px;
+  padding-left: 10px;
+}
+
+.schedule-load-status {
+  min-height: 14px;
+  margin: -12px 0 8px;
+
+  color: var(--cafe-primary-dark);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 14px;
+  text-align: right;
+}
+
 /* ========================================
    5. 섹션 헤더
 ======================================== */
@@ -357,7 +374,7 @@ button {
   align-items: center;
   justify-content: center;
 
-  padding: 14px 5px 0;
+  padding: 14px 3px 0;
 
   gap: 0;
 }
@@ -421,7 +438,7 @@ button {
 
   gap: var(--schedule-gap);
 
-  padding: 3px 6px 30px;
+  padding: 3px 4px 30px;
 
   overflow: hidden;
 }
@@ -521,7 +538,7 @@ button {
   height: auto;
   min-height: 0;
 
-  padding: 3px 6px;
+  padding: 3px 4px;
 
   background: #e9ebff;
 

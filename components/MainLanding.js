@@ -550,7 +550,18 @@ export default function MainLanding() {
                 aria-live="polite"
               >
                 <span className={styles.liveStatusDot} aria-hidden="true" />
-                <span>
+                <span
+                  className={styles.liveStatusMessage}
+                  key={
+                    live === null
+                      ? "checking"
+                      : live.status === "unavailable"
+                        ? "unavailable"
+                        : live.isLive
+                          ? "live"
+                          : "offline"
+                  }
+                >
                   {live === null
                     ? "방송 상태 확인 중"
                     : live.status === "unavailable"
@@ -578,7 +589,20 @@ export default function MainLanding() {
                   </div>
                 </div>
 
-                <div className={styles.todayScheduleBody}>
+                <div
+                  className={`${styles.todayScheduleBody} ${styles.scheduleState}`}
+                  key={
+                    scheduleLoading
+                      ? "loading"
+                      : scheduleError
+                        ? "error"
+                        : todaySchedule?.isBreakDay
+                          ? "break"
+                          : todaySchedule
+                            ? "loaded"
+                            : "empty"
+                  }
+                >
                   {scheduleLoading ? (
                     <p className={styles.scheduleMessage}>
                       오늘 일정을 불러오고 있어요.
@@ -757,7 +781,10 @@ export default function MainLanding() {
                         {/* <p className={styles.profileSubtitle}>태양고블린</p> */}
                       </div>
                       <div className={styles.profileSun} aria-hidden="true">
-                        <span>해</span>
+                        <img
+                          src="https://nng-phinf.pstatic.net/MjAyNjEwMDdfODcg/MDAxNzkxMzI3ODA4OTUx.c-5AAKzc-xM2S0Z9ZWMheGLYTFSTepB59HUzHz55FY4g.iukSGBzvqMsx_AmXx5TvI1Jsznan7-an5mRxnN1OUdEg.PNG/image.png"
+                          alt=""
+                        />
                       </div>
                     </div>
 

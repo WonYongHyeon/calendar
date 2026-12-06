@@ -15,8 +15,8 @@ const PALETTE = [
   "#c8e8e5",
 ];
 
-function easeOutQuint(t) {
-  return 1 - Math.pow(1 - t, 5);
+function easeOutQuart(t) {
+  return 1 - Math.pow(1 - t, 4);
 }
 
 export default function RouletteCanvas() {
@@ -180,7 +180,7 @@ export default function RouletteCanvas() {
       const step = (now) => {
         const elapsed = now - startTime;
         const progress = Math.min(elapsed / duration, 1);
-        const eased = easeOutQuint(progress);
+        const eased = easeOutQuart(progress);
         const nextAngle =
           startRotation + (targetRotation - startRotation) * eased;
 
