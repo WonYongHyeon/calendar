@@ -172,6 +172,10 @@
   box-shadow: 0 12px 32px rgba(64, 71, 126, 0.05);
 }
 
+.recordsWithDetail {
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+}
+
 .attendeePane {
   min-width: 0;
   min-height: 0;
@@ -301,6 +305,72 @@
   font-size: 15px;
 }
 
+.rouletteTitleRow {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.rouletteHelpButton {
+  position: relative;
+  display: grid;
+  width: 19px;
+  height: 19px;
+  flex: 0 0 auto;
+  place-items: center;
+  padding: 0;
+  border: 1px solid #cfd4e4;
+  border-radius: 50%;
+  color: #858ba2;
+  background: #fff;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 750;
+  cursor: help;
+}
+
+.rouletteHelpButton:focus-visible {
+  outline: 2px solid #818bd0;
+  outline-offset: 2px;
+}
+
+.rouletteHelpTooltip {
+  position: absolute;
+  bottom: calc(100% + 9px);
+  left: -12px;
+  z-index: 5;
+  width: max-content;
+  max-width: min(300px, calc(100vw - 40px));
+  padding: 11px 13px;
+  border: 1px solid rgba(219, 223, 239, 0.95);
+  border-radius: 11px;
+  color: #535a76;
+  background: #fff;
+  box-shadow: 0 10px 26px rgba(47, 53, 92, 0.15);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.55;
+  text-align: left;
+  word-break: keep-all;
+  text-wrap: pretty;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(5px);
+  transition: opacity 140ms ease, visibility 140ms ease, transform 140ms ease;
+  cursor: default;
+}
+
+.rouletteHelpTooltip > span {
+  display: block;
+}
+
+.rouletteHelpButton:hover .rouletteHelpTooltip,
+.rouletteHelpButton:focus-visible .rouletteHelpTooltip {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+
 .rouletteHeader p {
   margin: 5px 0 0;
   color: #9298ad;
@@ -405,28 +475,51 @@
   white-space: nowrap;
 }
 
-.rouletteNameTrail {
+.rouletteTickerWindow {
+  position: relative;
   display: flex;
   width: 100%;
-  min-height: 144px;
+  height: 140px;
   flex-direction: column;
   align-items: center;
-  justify-content: flex-end;
   overflow: hidden;
 }
 
-.rouletteNameTrail > strong {
+.rouletteTickerWindow::before {
+  position: absolute;
+  z-index: 1;
+  top: 56px;
+  right: 0;
+  left: 0;
+  height: 28px;
+  border-top: 1px solid rgba(129, 139, 208, 0.13);
+  border-bottom: 1px solid rgba(129, 139, 208, 0.13);
+  background: rgba(244, 246, 255, 0.34);
+  content: "";
+  pointer-events: none;
+}
+
+.rouletteTickerTrack {
+  display: flex;
+  width: 100%;
+  flex: 0 0 auto;
+  flex-direction: column;
+  align-items: center;
+  will-change: transform;
+}
+
+.rouletteTickerTrack > strong {
   display: block;
   width: 100%;
-  height: 27px;
-  flex: 0 0 27px;
+  height: 28px;
+  flex: 0 0 28px;
   color: #747b9b;
   font-size: 15px;
-  line-height: 27px;
+  line-height: 28px;
   opacity: 0.25;
   text-align: center;
   filter: blur(1.4px);
-  animation: rouletteTrailEnter 220ms ease-out both;
+  transition: color 120ms ease, font-size 120ms ease, opacity 120ms ease, filter 120ms ease;
 }
 
 .rouletteNameNeighborFar {
@@ -439,22 +532,17 @@
   filter: blur(0.55px);
 }
 
-.rouletteNameTrail > strong.rouletteNameCurrent,
-.rouletteNameTrail > strong.rouletteNameWinner {
+.rouletteTickerTrack > strong.rouletteNameCurrent,
+.rouletteTickerTrack > strong.rouletteNameWinner {
   color: #4c5488;
   font-size: 25px;
   opacity: 1;
   filter: none;
 }
 
-.rouletteNameTrail > strong.rouletteNameWinner {
+.rouletteTickerTrack > strong.rouletteNameWinner {
   font-size: 27px;
   font-weight: 850;
-}
-
-@keyframes rouletteTrailEnter {
-  from { opacity: 0; transform: translateY(12px); }
-  to { transform: translateY(0); }
 }
 
 .rouletteResult > img {
@@ -463,14 +551,6 @@
   object-fit: contain;
 }
 
-.rouletteResultSpinning .rouletteNameCurrent {
-  animation: rouletteNamePulse 360ms ease-in-out infinite alternate;
-}
-
-@keyframes rouletteNamePulse {
-  from { opacity: 0.55; transform: translateY(2px) scale(0.98); }
-  to { opacity: 1; transform: translateY(-2px) scale(1.02); }
-}
 
 .spinAttendanceButton {
   width: 100%;
@@ -537,98 +617,100 @@
   object-fit: contain;
 }
 
-.chatDialogBackdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 100;
-  display: grid;
-  place-items: center;
-  padding: 20px;
-  background: rgba(39, 43, 68, 0.3);
-  backdrop-filter: blur(5px);
-}
-
-.chatDialog {
+.messagePane {
   display: flex;
-  width: min(680px, 100%);
-  max-height: min(78dvh, 720px);
   flex-direction: column;
+  min-width: 0;
+  min-height: 0;
   overflow: hidden;
-  border: 1px solid #e2e5f1;
-  border-radius: 18px;
-  background: #fff;
-  box-shadow: 0 24px 72px rgba(34, 39, 75, 0.24);
+  border-left: 1px solid #e7e9f3;
+  background: rgba(255, 255, 255, 0.78);
 }
 
-.chatDialogHeader {
+.messagePaneHeader {
   display: flex;
   flex: 0 0 auto;
   align-items: center;
   justify-content: space-between;
-  padding: 17px 20px;
+  gap: 8px;
+  padding: 12px 14px;
   border-bottom: 1px solid #eceef5;
+  background: rgba(255, 255, 255, 0.96);
 }
 
-.chatDialogHeader h2 {
+.messagePaneHeader h2 {
   display: flex;
   align-items: center;
   gap: 4px;
   margin: 0;
+  overflow: hidden;
   color: #454b68;
-  font-size: 17px;
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.chatDialogHeader p {
+.messagePaneHeader p {
   margin: 4px 0 0;
   color: #9298ad;
-  font-size: 11px;
+  font-size: 10px;
 }
 
-.chatDialogHeader button {
-  width: 32px;
-  height: 32px;
+.messagePaneHeader button {
+  width: 28px;
+  height: 28px;
+  flex: 0 0 auto;
   border: 0;
   border-radius: 50%;
   color: #747b95;
   background: #f2f3f9;
-  font-size: 21px;
+  font-size: 19px;
   cursor: pointer;
 }
 
-.chatDialog ol {
+.chatMessageList {
+  flex: 1;
+  min-height: 0;
   overflow-y: auto;
   margin: 0;
-  padding: 7px 20px;
+  padding: 6px 14px;
   list-style: none;
 }
 
-.chatDialog ol li {
+.chatMessageList li {
   display: flex;
-  gap: 14px;
-  padding: 12px 0;
+  gap: 8px;
+  padding: 10px 0;
   border-bottom: 1px solid #eff0f6;
 }
 
-.chatDialog ol li:last-child {
+.chatMessageList li:last-child {
   border-bottom: 0;
 }
 
-.chatDialog time {
+.chatMessageList time {
   flex: 0 0 auto;
   padding-top: 2px;
   color: #a0a5b7;
-  font-size: 10px;
+  font-size: 9px;
   font-variant-numeric: tabular-nums;
 }
 
-.chatDialog ol li p {
+.chatMessageList li p {
   min-width: 0;
   margin: 0;
   color: #454b67;
-  font-size: 12px;
+  font-size: 11px;
   line-height: 1.55;
   overflow-wrap: anywhere;
   white-space: pre-wrap;
+}
+
+.chatMessageList .noMessages {
+  display: block;
+  border-bottom: 0;
+  color: #9ba0b3;
+  font-size: 11px;
 }
 
 @media (max-width: 640px) {
@@ -645,10 +727,18 @@
     padding: 14px;
   }
 
+  .rouletteHelpTooltip {
+    left: -10px;
+  }
+
   .records {
     grid-template-columns: minmax(0, 1fr);
     height: min(48vh, 480px);
     min-height: 300px;
+  }
+
+  .recordsWithDetail {
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
   }
 
   .attendeePane h2 {
@@ -660,21 +750,8 @@
     padding: 6px;
   }
 
-  .chatDialog ol li {
+  .chatMessageList li {
     flex-direction: column;
     gap: 3px;
-  }
-
-  .chatDialogBackdrop {
-    padding: 12px;
-  }
-
-  .chatDialogHeader {
-    padding: 14px 16px;
-  }
-
-  .chatDialog ol {
-    padding-right: 16px;
-    padding-left: 16px;
   }
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { gsap } from "gsap";
 import { useChzzkChat } from "../src/app/hooks/useChzzkChat";
 import styles from "./AttendanceTool.module.css";
 
@@ -67,10 +68,13 @@ export default function AttendanceTool() {
   const [excludeWinners, setExcludeWinners] = useState(true);
   const [winners, setWinners] = useState([]);
   const [currentWinner, setCurrentWinner] = useState(null);
-  const [rollingNames, setRollingNames] = useState([]);
+  const [tickerNames, setTickerNames] = useState([]);
   const [isSpinning, setIsSpinning] = useState(false);
-  const spinTimerRef = useRef(null);
+  const tickerTrackRef = useRef(null);
+  const spinTimelineRef = useRef(null);
+  const pendingWinnerRef = useRef(null);
   const stopTimerRef = useRef(null);
+  const chatMessagesRef = useRef(null);
   const isRecordingRef = useRef(false);
 
   const handleChatMessage = useCallback(({ uid, nickname, message, profile }) => {
@@ -124,18 +128,55 @@ export default function AttendanceTool() {
   );
 
   useEffect(() => () => {
-    if (spinTimerRef.current) window.clearTimeout(spinTimerRef.current);
+    spinTimelineRef.current?.kill();
     if (stopTimerRef.current) window.clearTimeout(stopTimerRef.current);
   }, []);
 
   useEffect(() => {
-    if (!selectedUid) return;
-    const closeOnEscape = (event) => {
-      if (event.key === "Escape") setSelectedUid(null);
+    if (!isSpinning || !tickerNames.length || !tickerTrackRef.current) return undefined;
+
+    const track = tickerTrackRef.current;
+    const rowHeight = 28;
+    const finalCenterIndex = tickerNames.length - 3;
+    const rows = Array.from(track.children);
+    gsap.set(track, { y: 0 });
+
+    spinTimelineRef.current = gsap.to(track, {
+      y: -(finalCenterIndex - 2) * rowHeight,
+      duration: 6.3,
+      ease: "power4.out",
+      onUpdate: () => {
+        const y = Number(gsap.getProperty(track, "y")) || 0;
+        const centerIndex = Math.round(-y / rowHeight) + 2;
+        rows.forEach((row, index) => {
+          const distance = Math.abs(index - centerIndex);
+          row.classList.toggle(styles.rouletteNameCurrent, distance === 0);
+          row.classList.toggle(styles.rouletteNameNeighborNear, distance === 1);
+          row.classList.toggle(styles.rouletteNameNeighborFar, distance >= 2);
+        });
+      },
+      onComplete: () => {
+        const selectedWinner = pendingWinnerRef.current;
+        if (selectedWinner) {
+          setCurrentWinner(selectedWinner);
+          setWinners((current) => [selectedWinner, ...current]);
+        }
+        pendingWinnerRef.current = null;
+        spinTimelineRef.current = null;
+        setIsSpinning(false);
+      },
+    });
+
+    return () => {
+      spinTimelineRef.current?.kill();
+      spinTimelineRef.current = null;
     };
-    window.addEventListener("keydown", closeOnEscape);
-    return () => window.removeEventListener("keydown", closeOnEscape);
-  }, [selectedUid]);
+  }, [isSpinning, tickerNames]);
+
+  useEffect(() => {
+    if (!selectedUid || !chatMessagesRef.current) return;
+    chatMessagesRef.current.scrollTop = chatMessagesRef.current.scrollHeight;
+  }, [selectedUid, selectedMessages.length]);
 
   const channelName = useMemo(
     () => (channelId === DEFAULT_CHANNEL_ID ? "해블린" : "입력한 채널"),
@@ -163,15 +204,16 @@ export default function AttendanceTool() {
   };
 
   const clearRecords = () => {
-    if (spinTimerRef.current) window.clearTimeout(spinTimerRef.current);
-    spinTimerRef.current = null;
+    spinTimelineRef.current?.kill();
+    spinTimelineRef.current = null;
+    pendingWinnerRef.current = null;
     setIsSpinning(false);
     setAttendees([]);
     setMessagesByUid({});
     setSelectedUid(null);
     setWinners([]);
     setCurrentWinner(null);
-    setRollingNames([]);
+    setTickerNames([]);
   };
 
   const spinAttendanceRoulette = () => {
@@ -187,56 +229,22 @@ export default function AttendanceTool() {
     const cycleCount = Math.max(3, Math.ceil(15 / wheelOrder.length));
     const totalTicks = wheelOrder.length * cycleCount;
     setCurrentWinner(null);
+    pendingWinnerRef.current = selectedWinner;
+    const sequence = Array.from({ length: totalTicks }, (_, index) => wheelOrder[index % wheelOrder.length]);
+    const tickerSequence = [
+      wheelOrder[(wheelOrder.length - 2) % wheelOrder.length],
+      wheelOrder[(wheelOrder.length - 1) % wheelOrder.length],
+      ...sequence,
+      wheelOrder[0],
+      wheelOrder[1 % wheelOrder.length],
+    ];
+    setTickerNames(tickerSequence.map((person, index) => ({
+      id: `${index}-${person.key}`,
+      key: person.key,
+      nickname: person.nickname,
+      isWinner: index === tickerSequence.length - 3 && person.key === selectedWinner.key,
+    })));
     setIsSpinning(true);
-
-    const finishSpin = () => {
-      setCurrentWinner(selectedWinner);
-      setWinners((current) => [selectedWinner, ...current]);
-      setIsSpinning(false);
-      spinTimerRef.current = null;
-    };
-
-    const frameAt = (centerIndex, tickIndex) =>
-      [-2, -1, 0, 1, 2].map((offset, slot) => {
-        const personIndex = (centerIndex + offset + wheelOrder.length) % wheelOrder.length;
-        const person = wheelOrder[personIndex];
-        return {
-          id: `${tickIndex}-${slot}`,
-          nickname: person.nickname,
-          slot,
-          isWinner: slot === 2 && tickIndex === totalTicks - 1 && person.key === selectedWinner.key,
-        };
-      });
-
-    const intervalCount = totalTicks - 1;
-    const baseDelay = 35;
-    const targetRollDuration = 4600;
-    const weights = Array.from({ length: intervalCount }, (_, index) =>
-      Math.pow((index + 1) / intervalCount, 2.6),
-    );
-    const weightTotal = weights.reduce((sum, weight) => sum + weight, 0);
-    const delays = weights.map(
-      (weight) => baseDelay + ((targetRollDuration - baseDelay * weights.length) * weight) / weightTotal,
-    );
-
-    let tickIndex = 0;
-    const advanceFrame = () => {
-      tickIndex += 1;
-      setRollingNames(frameAt(tickIndex % wheelOrder.length, tickIndex));
-
-      if (tickIndex >= totalTicks - 1) {
-        spinTimerRef.current = window.setTimeout(finishSpin, 720);
-        return;
-      }
-
-      spinTimerRef.current = window.setTimeout(
-        advanceFrame,
-        delays[tickIndex - 1],
-      );
-    };
-
-    setRollingNames(frameAt(0, 0));
-    spinTimerRef.current = window.setTimeout(advanceFrame, delays[0]);
   };
 
   return (
@@ -296,7 +304,7 @@ export default function AttendanceTool() {
         <button type="button" onClick={clearRecords} disabled={!attendees.length}>기록 비우기</button>
       </div>
 
-      <div className={styles.records}>
+      <div className={`${styles.records} ${selectedAttendee ? styles.recordsWithDetail : ""}`}>
         <section className={styles.attendeePane} aria-label="채팅 참여자">
           <h2>참여자 <span>{attendees.length}</span></h2>
           {attendees.length ? (
@@ -338,12 +346,58 @@ export default function AttendanceTool() {
             <p className={styles.emptyState}>{isRecording ? "첫 채팅을 기다리고 있어요." : "실행하면 채팅 참여자가 여기에 나타나요."}</p>
           )}
         </section>
+
+        {selectedAttendee && (
+          <section className={styles.messagePane} aria-label={`${selectedAttendee.nickname}님의 채팅 기록`}>
+            <header className={styles.messagePaneHeader}>
+              <div>
+                <h2>
+                  {selectedAttendee.subscriberBadgeImage && (
+                    <img
+                      className={styles.subscriberBadgeImage}
+                      src={selectedAttendee.subscriberBadgeImage}
+                      alt="구독자 배지"
+                      title="구독자"
+                    />
+                  )}
+                  {selectedAttendee.nickname}
+                </h2>
+                <p>채팅 {selectedMessages.length}개</p>
+              </div>
+              <button type="button" onClick={() => setSelectedUid(null)} aria-label="닉네임 목록으로 돌아가기">×</button>
+            </header>
+            <ol className={styles.chatMessageList} ref={chatMessagesRef}>
+              {selectedMessages.length ? selectedMessages.map((entry, index) => (
+                <li key={`${entry.timestamp}-${index}`}>
+                  <time>{formatChatTime(entry.timestamp)}</time>
+                  <p>{entry.message}</p>
+                </li>
+              )) : (
+                <li className={styles.noMessages}>아직 기록된 채팅이 없어요.</li>
+              )}
+            </ol>
+          </section>
+        )}
       </div>
 
       <section className={styles.roulettePanel} aria-label="출석자 룰렛">
         <div className={styles.rouletteHeader}>
           <div>
-            <h2>출석자 룰렛</h2>
+            <div className={styles.rouletteTitleRow}>
+              <h2>출석자 룰렛</h2>
+              <button
+                type="button"
+                className={styles.rouletteHelpButton}
+                aria-label="출석자 룰렛 안내"
+                aria-describedby="attendance-roulette-help"
+              >
+                ?
+                <span id="attendance-roulette-help" role="tooltip" className={styles.rouletteHelpTooltip}>
+                  <span>당첨자는 추첨에서 제외되지 않은 참여자 중 무작위로 정해져요.</span>
+                  <span>닉네임이 지나가는 효과는 결과를 보여주는 시각적 연출이에요.</span>
+                </span>
+              </button>
+            </div>
             <p>{rouletteCandidates.length}명을 대상으로 추첨해요.</p>
           </div>
           {winners.length > 0 && (
@@ -383,26 +437,22 @@ export default function AttendanceTool() {
           <span>{isSpinning ? "추첨 중" : currentWinner ? `${winners.length}회 당첨자` : "당첨자를 기다리고 있어요"}</span>
           {isSpinning || currentWinner ? (
             <div
-              className={styles.rouletteNameTrail}
+              className={styles.rouletteTickerWindow}
               aria-hidden={isSpinning}
-              key={rollingNames[2]?.id || "roulette-idle"}
             >
-              {rollingNames.map((name) => (
-                <strong
-                  key={name.id}
-                  className={
-                    !isSpinning && name.isWinner
-                      ? styles.rouletteNameWinner
-                      : name.slot === 2
-                        ? styles.rouletteNameCurrent
-                        : name.slot === 0 || name.slot === 4
-                          ? styles.rouletteNameNeighborFar
-                          : styles.rouletteNameNeighborNear
-                  }
-                >
-                  {name.nickname}
-                </strong>
-              ))}
+              <div className={styles.rouletteTickerTrack} ref={tickerTrackRef}>
+                {tickerNames.map((name, index) => (
+                  <strong
+                    key={name.id}
+                    className={[
+                      index === 2 ? styles.rouletteNameCurrent : "",
+                      !isSpinning && name.isWinner ? styles.rouletteNameWinner : "",
+                    ].filter(Boolean).join(" ")}
+                  >
+                    {name.nickname}
+                  </strong>
+                ))}
+              </div>
             </div>
           ) : (
             <strong>행운의 주인공은?</strong>
@@ -434,46 +484,6 @@ export default function AttendanceTool() {
         )}
       </section>
 
-      {selectedAttendee && (
-        <div
-          className={styles.chatDialogBackdrop}
-          onMouseDown={(event) => {
-            if (event.target === event.currentTarget) setSelectedUid(null);
-          }}
-        >
-          <section className={styles.chatDialog} role="dialog" aria-modal="true" aria-label={`${selectedAttendee.nickname}님의 채팅 기록`}>
-            <header className={styles.chatDialogHeader}>
-              <div>
-                  <h2>
-                    {selectedAttendee.subscriberBadgeImage && (
-                      <img
-                        className={styles.subscriberBadgeImage}
-                        src={selectedAttendee.subscriberBadgeImage}
-                        alt="구독자 배지"
-                        title="구독자"
-                      />
-                    )}
-                    {selectedAttendee.nickname}
-                  </h2>
-                <p>채팅 {selectedMessages.length}개</p>
-              </div>
-              <button type="button" onClick={() => setSelectedUid(null)} aria-label="채팅 기록 닫기">×</button>
-            </header>
-            {selectedMessages.length ? (
-              <ol>
-                {selectedMessages.map((entry, index) => (
-                  <li key={`${entry.timestamp}-${index}`}>
-                    <time>{formatChatTime(entry.timestamp)}</time>
-                    <p>{entry.message}</p>
-                  </li>
-                ))}
-              </ol>
-            ) : (
-              <p className={styles.emptyState}>아직 기록된 채팅이 없어요.</p>
-            )}
-          </section>
-        </div>
-      )}
     </div>
   );
 }
