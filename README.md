@@ -42,7 +42,7 @@ npm run deploy
 
 ## 프로젝트 구조
 
-- `components/MainLanding.js`: 상단 탭과 홈·소개·일정표·노래책·방송도움 화면
+- `components/MainLanding.js`: 상단 탭과 홈·프로필·일정표·노래책·방송도구 화면
 - `components/Calendar.js`, `components/ScheduleModal.js`: 월간 일정표와 일정 편집
 - `components/RouletteTool.js`, `components/RouletteControls.js`, `components/RouletteCanvas.js`: 방송용 룰렛
 - `src/app/api/`: 로그인, 일정, 방송 상태, 노래책, 홈 이미지 API

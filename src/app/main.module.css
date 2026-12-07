@@ -81,7 +81,20 @@
 .globalAdminName {
   max-width: 100px;
   overflow: hidden;
+  padding: 7px 10px;
+  border-radius: var(--radius-pill);
+  color: #59618b;
+  background: #f2f3fc;
+  font-size: 11px;
+  font-weight: 700;
   text-overflow: ellipsis;
+}
+
+.headerDivider {
+  width: 1px;
+  height: 22px;
+  margin: 0 2px;
+  background: #e5e7f2;
 }
 
 .globalAuthHint {
@@ -689,13 +702,19 @@
   padding: clamp(18px, 3vw, 44px);
 }
 
+.profileSlideFrame {
+  position: relative;
+  width: min(100%, 1440px, calc(177.78dvh - 338px));
+  aspect-ratio: 16 / 9;
+}
+
 .profileSlide {
   position: relative;
   isolation: isolate;
   display: grid;
   grid-template-rows: auto minmax(0, 1fr) auto;
-  width: min(100%, 1440px, calc(177.78dvh - 338px));
-  aspect-ratio: 16 / 9;
+  width: 100%;
+  height: 100%;
   overflow: hidden;
   padding: clamp(28px, 4.2vw, 64px);
   border: 1px solid rgba(210, 215, 241, 0.88);
@@ -858,6 +877,35 @@
   align-items: center;
   gap: 10px;
   margin-top: var(--space-4);
+}
+
+.headerSocialLinks {
+  gap: 6px;
+  margin: 0;
+}
+
+.headerSocialLinks a {
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  box-shadow: none;
+}
+
+.headerSocialLinks a:hover {
+  background: #f2f3fc;
+  box-shadow: none;
+}
+
+.headerSocialLinks img {
+  width: 20px;
+  height: 20px;
+}
+
+.headerSocialLinks svg {
+  width: 17px;
+  height: 17px;
 }
 
 .profileSocialLinks a {
@@ -1181,6 +1229,62 @@
   border-color: #dfe3f5;
   color: var(--color-brand-strong);
   background: var(--color-surface);
+}
+
+.profileScrollHint {
+  position: absolute;
+  top: 50%;
+  left: calc(75% + 25vw);
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  color: rgba(104, 117, 196, 0.7);
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+}
+
+.profileScrollArrowUp,
+.profileScrollArrowDown {
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 0.8;
+}
+
+.profileScrollArrowUp {
+  animation: profileScrollUp 1.35s ease-in-out infinite;
+}
+
+.profileScrollArrowDown {
+  animation: profileScrollDown 1.35s ease-in-out 180ms infinite;
+}
+
+.profileScrollLabel {
+  color: #949ab5;
+  font-size: 7px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+}
+
+@keyframes profileScrollUp {
+  0%,
+  100% { transform: translateY(2px); opacity: 0.58; }
+  50% { transform: translateY(-3px); opacity: 1; }
+}
+
+@keyframes profileScrollDown {
+  0%,
+  100% { transform: translateY(-2px); opacity: 0.58; }
+  50% { transform: translateY(3px); opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .profileScrollArrowUp,
+  .profileScrollArrowDown {
+    animation: none;
+    opacity: 0.8;
+  }
 }
 
 .scheduleSection {
@@ -2217,12 +2321,22 @@
     padding: 20px var(--space-4);
   }
 
+  .profileScrollHint {
+    display: none;
+  }
+
   .profileSlide {
     width: 100%;
     min-height: calc(100dvh - 180px);
-    aspect-ratio: auto;
+    height: auto;
     padding: var(--space-5);
     border-radius: 22px;
+  }
+
+  .profileSlideFrame {
+    width: 100%;
+    min-height: calc(100dvh - 180px);
+    aspect-ratio: auto;
   }
 
   .profileSlideContent {

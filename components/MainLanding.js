@@ -14,10 +14,10 @@ import RouletteTool from "./RouletteTool";
 
 const TABS = [
   { key: "home", label: "홈" },
-  { key: "haevelyn", label: "해블린" },
+  { key: "haevelyn", label: "프로필" },
   { key: "schedule", label: "일정표" },
   { key: "songbook", label: "노래책" },
-  { key: "broadcast", label: "방송도움" },
+  { key: "broadcast", label: "방송도구" },
 ];
 
 function getTodayKST() {
@@ -495,6 +495,18 @@ export default function MainLanding() {
             items={tabItems}
           />
           <div className={styles.globalAuthBar}>
+            <nav className={`${styles.profileSocialLinks} ${styles.headerSocialLinks}`} aria-label="해블린 채널">
+              <a href="https://cafe.naver.com/haevelyn" target="_blank" rel="noreferrer" aria-label="네이버 카페 새 탭에서 열기" title="네이버 카페">
+                <img src={naverCafeIcon.src || naverCafeIcon} alt="" />
+              </a>
+              <a href="https://www.youtube.com/@haevelyn" target="_blank" rel="noreferrer" aria-label="유튜브 새 탭에서 열기" title="유튜브">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8ZM9.6 15.6V8.4l6.3 3.6-6.3 3.6Z" /></svg>
+              </a>
+              <a href="https://chzzk.naver.com/e14259667937be6e561d28ab156718be" target="_blank" rel="noreferrer" aria-label="치지직 새 탭에서 열기" title="치지직">
+                <img src={chzzkIcon.src} alt="" />
+              </a>
+            </nav>
+            <span className={styles.headerDivider} aria-hidden="true" />
             {authLoading ? (
               <span className={styles.globalAuthHint}>확인 중</span>
             ) : authError ? (
@@ -751,12 +763,16 @@ export default function MainLanding() {
         )}
 
         {activeTab === "haevelyn" && (
-          <section className={styles.profileSection} aria-label="해블린 소개">
+          <section
+            className={styles.profileSection}
+            aria-label="해블린 소개"
+            onWheel={handleProfileWheel}
+            onTouchStart={handleProfileTouchStart}
+            onTouchEnd={handleProfileTouchEnd}
+          >
+            <div className={styles.profileSlideFrame}>
             <article
               className={`${styles.profileSlide} ${profilePage === 2 ? styles.profileSlideCharacter : profilePage === 3 ? styles.profileSlideFanCharacter : ""}`}
-              onWheel={handleProfileWheel}
-              onTouchStart={handleProfileTouchStart}
-              onTouchEnd={handleProfileTouchEnd}
             >
               <header className={styles.profileTopline}>
                 <span>
@@ -818,17 +834,6 @@ export default function MainLanding() {
                         <dd>새벽세시</dd>
                       </div>
                     </dl>
-                    <nav className={styles.profileSocialLinks} aria-label="해블린 채널">
-                      <a href="https://cafe.naver.com/haevelyn" target="_blank" rel="noreferrer" aria-label="네이버 카페 새 탭에서 열기" title="네이버 카페">
-                        <img src={naverCafeIcon.src || naverCafeIcon} alt="" />
-                      </a>
-                      <a href="https://www.youtube.com/@haevelyn" target="_blank" rel="noreferrer" aria-label="유튜브 새 탭에서 열기" title="유튜브">
-                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8ZM9.6 15.6V8.4l6.3 3.6-6.3 3.6Z" /></svg>
-                      </a>
-                      <a href="https://chzzk.naver.com/e14259667937be6e561d28ab156718be" target="_blank" rel="noreferrer" aria-label="치지직 새 탭에서 열기" title="치지직">
-                        <img src={chzzkIcon.src} alt="" />
-                      </a>
-                    </nav>
                   </>
                 ) : profilePage === 2 ? (
                   <div className={styles.profileCharacterPage}>
@@ -951,6 +956,12 @@ export default function MainLanding() {
                 </nav>
               </footer>
             </article>
+            <div className={styles.profileScrollHint} aria-hidden="true">
+              <span className={styles.profileScrollArrowUp}>↑</span>
+              <span className={styles.profileScrollLabel}>SCROLL</span>
+              <span className={styles.profileScrollArrowDown}>↓</span>
+            </div>
+            </div>
           </section>
         )}
 
@@ -1128,10 +1139,10 @@ export default function MainLanding() {
         )}
 
         {activeTab === "broadcast" && (
-          <section className={styles.broadcastSection} aria-label="방송도움">
+          <section className={styles.broadcastSection} aria-label="방송도구">
             {!broadcastTool ? (
               <>
-                <h1>방송도움</h1>
+                <h1>방송도구</h1>
                 <p>방송에서 사용할 도구를 선택해 주세요.</p>
                 <div className={styles.toolButtons}>
                   <button
@@ -1155,7 +1166,7 @@ export default function MainLanding() {
                   type="button"
                   onClick={() => setBroadcastTool(null)}
                 >
-                  ← 방송도움 목록
+                  ← 방송도구 목록
                 </button>
                 <RouletteTool />
               </>
@@ -1246,7 +1257,7 @@ export default function MainLanding() {
               <p>
                 해블린 캘린더는 해블린의 방송 상태와 일정을 한곳에서 편하게
                 확인할 수 있도록 만든 팬 사이트예요. 해블린 소개와 캐릭터,
-                월간 일정표를 볼 수 있고, 방송도움에서는 룰렛을 이용할 수 있어요.
+                월간 일정표를 볼 수 있고, 방송도구에서는 룰렛을 이용할 수 있어요.
               </p>
               <h3>일정과 홈 이미지</h3>
               <p>

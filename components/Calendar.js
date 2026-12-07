@@ -1,16 +1,13 @@
-import { useState, useEffect, useRef, useLayoutEffect } from "react";
+import { useState, useEffect, useRef, useLayoutEffect, useId } from "react";
 import styles from "./Calendar.module.css";
 import ScheduleModal from "./ScheduleModal";
 import ScheduleReadOnlyModal from "./ScheduleReadOnlyModal";
 import SearchModal from "./SearchModal";
 import { BREAK_DAY_IMAGES } from "./images";
 import Swal from "sweetalert2";
-
 import Popover from "@mui/material/Popover";
-import { DateCalendar } from "@mui/x-date-pickers/DateCalendar";
-import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
-import { AdapterDateFns } from "@mui/x-date-pickers/AdapterDateFns";
-import { ko } from "date-fns/locale/ko";
+
+const PICKER_ROW_HEIGHT = 40;
 
 // 왼쪽 화살표 SVG 컴포넌트
 const PrevArrow = () => (
@@ -96,7 +93,8 @@ const EVENT_COLORS = {
 const Calendar = ({ isAdmin = false, fitViewport = false }) => {
   const [currentDate, setCurrentDate] = useState(new Date());
   const [datePickerAnchor, setDatePickerAnchor] = useState(null);
-  const [pickerDate, setPickerDate] = useState(currentDate);
+  const [draftYear, setDraftYear] = useState(currentDate.getFullYear());
+  const [draftMonth, setDraftMonth] = useState(currentDate.getMonth());
   const [scheduleData, setScheduleData] = useState({});
   const [isLoading, setIsLoading] = useState(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -108,8 +106,101 @@ const Calendar = ({ isAdmin = false, fitViewport = false }) => {
   const [showExpandedMonth, setShowExpandedMonth] = useState(false);
   const [maxEventsToShow, setMaxEventsToShow] = useState({});
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const pickerId = useId();
   const menuRef = useRef(null);
   const calendarRef = useRef(null);
+  const yearPickerRef = useRef(null);
+  const monthPickerRef = useRef(null);
+  const pickerInitialValueRef = useRef({
+    year: currentDate.getFullYear(),
+    month: currentDate.getMonth(),
+  });
+  const firstSelectableYear = Math.min(2025, currentDate.getFullYear());
+  const lastSelectableYear = Math.max(
+    new Date().getFullYear() + 10,
+    currentDate.getFullYear(),
+  );
+  const selectableYears = Array.from(
+    { length: lastSelectableYear - firstSelectableYear + 1 },
+    (_, index) => firstSelectableYear + index,
+  );
+
+  const openDatePicker = (event) => {
+    const initialValue = {
+      year: currentDate.getFullYear(),
+      month: currentDate.getMonth(),
+    };
+    pickerInitialValueRef.current = initialValue;
+    setDraftYear(initialValue.year);
+    setDraftMonth(initialValue.month);
+    setDatePickerAnchor(event.currentTarget);
+  };
+
+  const handleYearScroll = (event) => {
+    const index = Math.min(
+      selectableYears.length - 1,
+      Math.max(
+        0,
+        Math.round(event.currentTarget.scrollTop / PICKER_ROW_HEIGHT),
+      ),
+    );
+    const year = selectableYears[index];
+    setDraftYear((previous) => (previous === year ? previous : year));
+  };
+
+  const handleMonthScroll = (event) => {
+    const month = Math.min(
+      11,
+      Math.max(0, Math.round(event.currentTarget.scrollTop / PICKER_ROW_HEIGHT)),
+    );
+    setDraftMonth((previous) => (previous === month ? previous : month));
+  };
+
+  const handlePickerKeyDown = (event, type) => {
+    const direction =
+      event.key === "ArrowDown" ? 1 : event.key === "ArrowUp" ? -1 : 0;
+    if (!direction) return;
+
+    event.preventDefault();
+    const isYear = type === "year";
+    const options = isYear
+      ? selectableYears
+      : Array.from({ length: 12 }, (_, i) => i);
+    const currentValue = isYear ? draftYear : draftMonth;
+    const currentIndex = options.indexOf(currentValue);
+    const nextIndex = Math.min(
+      options.length - 1,
+      Math.max(0, currentIndex + direction),
+    );
+    const nextValue = options[nextIndex];
+    const pickerRef = isYear ? yearPickerRef : monthPickerRef;
+
+    if (isYear) setDraftYear(nextValue);
+    else setDraftMonth(nextValue);
+
+    pickerRef.current?.scrollTo({
+      top: nextIndex * PICKER_ROW_HEIGHT,
+      behavior: "smooth",
+    });
+  };
+
+  useLayoutEffect(() => {
+    if (!datePickerAnchor) return;
+
+    const frame = requestAnimationFrame(() => {
+      const initialValue = pickerInitialValueRef.current;
+      yearPickerRef.current?.scrollTo({
+        top: (initialValue.year - firstSelectableYear) * PICKER_ROW_HEIGHT,
+        behavior: "auto",
+      });
+      monthPickerRef.current?.scrollTo({
+        top: initialValue.month * PICKER_ROW_HEIGHT,
+        behavior: "auto",
+      });
+    });
+
+    return () => cancelAnimationFrame(frame);
+  }, [datePickerAnchor, firstSelectableYear]);
 
   const showToast = (message) => {
     setToastMessage(message);
@@ -734,118 +825,130 @@ const Calendar = ({ isAdmin = false, fitViewport = false }) => {
     >
       <div className={styles.calendarHeader}>
         <>
-          <h2
+          <button
+            type="button"
             className={styles.currentMonth}
-            onClick={(event) => {
-              setPickerDate(currentDate);
-              setDatePickerAnchor(event.currentTarget);
-            }}
-            style={{
-              cursor: "pointer",
-              display: "flex",
-              alignItems: "center",
-              gap: "6px",
-              userSelect: "none",
-            }}
+            onClick={openDatePicker}
+            aria-haspopup="dialog"
+            aria-expanded={Boolean(datePickerAnchor)}
           >
             {currentDate.getFullYear()}년 {currentDate.getMonth() + 1}월
-            <span
-              style={{
-                fontSize: "11px",
-                opacity: 0.8,
-              }}
-            >
-              ▼
-            </span>
-          </h2>
+            <span aria-hidden="true">▼</span>
+          </button>
 
           <Popover
             open={Boolean(datePickerAnchor)}
             anchorEl={datePickerAnchor}
-            onClose={() => {
-              // 월까지 선택하지 않고 팝업을 닫으면
-              // 임시 선택값을 원래 날짜로 되돌림
-              setPickerDate(currentDate);
-              setDatePickerAnchor(null);
-            }}
-            anchorOrigin={{
-              vertical: "bottom",
-              horizontal: "left",
-            }}
-            transformOrigin={{
-              vertical: "top",
-              horizontal: "left",
-            }}
+            onClose={() => setDatePickerAnchor(null)}
+            anchorOrigin={{ vertical: "bottom", horizontal: "left" }}
+            transformOrigin={{ vertical: "top", horizontal: "left" }}
             slotProps={{
               paper: {
                 sx: {
                   mt: 1,
-                  borderRadius: "16px",
-                  boxShadow: "0 8px 30px rgba(0, 0, 0, 0.18)",
+                  borderRadius: "18px",
+                  boxShadow: "0 12px 36px rgba(38, 43, 78, 0.2)",
                   overflow: "hidden",
                 },
               },
             }}
           >
-            <LocalizationProvider
-              dateAdapter={AdapterDateFns}
-              adapterLocale={ko}
+            <div
+              className={styles.datePickerPanel}
+              role="dialog"
+              aria-label="연도와 월 선택"
             >
-              <DateCalendar
-                // 실제 달력 날짜(currentDate)가 아니라
-                // 팝업에서만 사용하는 임시 날짜
-                value={pickerDate}
-                // 연도 → 월 순서로 선택
-                views={["year", "month"]}
-                openTo="year"
-                minDate={new Date(2025, 0, 1)}
-                onChange={(newDate, selectionState) => {
-                  if (!newDate) return;
+              <div className={styles.datePickerColumns}>
+                <section className={styles.datePickerColumn}>
+                  <h3>연도</h3>
+                  <div
+                    ref={yearPickerRef}
+                    className={styles.datePickerScroll}
+                    role="listbox"
+                    aria-label="연도 목록"
+                    aria-valuetext={`${draftYear}년`}
+                    aria-activedescendant={`${pickerId}-year-${draftYear}`}
+                    tabIndex={0}
+                    onScroll={handleYearScroll}
+                    onKeyDown={(event) => handlePickerKeyDown(event, "year")}
+                  >
+                    {selectableYears.map((year) => (
+                      <div
+                        key={year}
+                        id={`${pickerId}-year-${year}`}
+                        className={`${styles.datePickerOption} ${draftYear === year ? styles.datePickerOptionSelected : ""}`}
+                        role="option"
+                        aria-selected={draftYear === year}
+                        onClick={() => {
+                          setDraftYear(year);
+                          yearPickerRef.current?.scrollTo({
+                            top: (year - firstSelectableYear) * PICKER_ROW_HEIGHT,
+                            behavior: "smooth",
+                          });
+                        }}
+                      >
+                        {year}년
+                      </div>
+                    ))}
+                  </div>
+                </section>
 
-                  // 팝업 내부 날짜만 먼저 변경
-                  setPickerDate(newDate);
+                <section className={styles.datePickerColumn}>
+                  <h3>월</h3>
+                  <div
+                    ref={monthPickerRef}
+                    className={styles.datePickerScroll}
+                    role="listbox"
+                    aria-label="월 목록"
+                    aria-valuetext={`${draftMonth + 1}월`}
+                    aria-activedescendant={`${pickerId}-month-${draftMonth}`}
+                    tabIndex={0}
+                    onScroll={handleMonthScroll}
+                    onKeyDown={(event) => handlePickerKeyDown(event, "month")}
+                  >
+                    {Array.from({ length: 12 }, (_, month) => (
+                      <div
+                        key={month}
+                        id={`${pickerId}-month-${month}`}
+                        className={`${styles.datePickerOption} ${draftMonth === month ? styles.datePickerOptionSelected : ""}`}
+                        role="option"
+                        aria-selected={draftMonth === month}
+                        onClick={() => {
+                          setDraftMonth(month);
+                          monthPickerRef.current?.scrollTo({
+                            top: month * PICKER_ROW_HEIGHT,
+                            behavior: "smooth",
+                          });
+                        }}
+                      >
+                        {month + 1}월
+                      </div>
+                    ))}
+                  </div>
+                </section>
+              </div>
 
-                  // 연도 → 월 선택이 모두 끝난 경우에만
-                  // 실제 뒤쪽 달력을 변경
-                  if (selectionState === "finish") {
-                    const finalDate = new Date(
-                      newDate.getFullYear(),
-                      newDate.getMonth(),
-                      1,
-                    );
-
-                    setCurrentDate(finalDate);
+              <div className={styles.datePickerActions}>
+                <button
+                  type="button"
+                  className={styles.datePickerCancel}
+                  onClick={() => setDatePickerAnchor(null)}
+                >
+                  취소
+                </button>
+                <button
+                  type="button"
+                  className={styles.datePickerApply}
+                  onClick={() => {
+                    setCurrentDate(new Date(draftYear, draftMonth, 1));
                     setHighlightedDate(null);
-
-                    // 팝업 닫기
                     setDatePickerAnchor(null);
-                  }
-                }}
-                // "9월 2026" → "2026년 9월"
-                slotProps={{
-                  calendarHeader: {
-                    format: "yyyy년 M월",
-                  },
-                }}
-                sx={{
-                  "& .MuiPickersMonth-monthButton.Mui-selected": {
-                    backgroundColor: "#4a90e2",
-                  },
-
-                  "& .MuiPickersMonth-monthButton.Mui-selected:hover": {
-                    backgroundColor: "#357abd",
-                  },
-
-                  "& .MuiYearCalendar-button.Mui-selected": {
-                    backgroundColor: "#4a90e2",
-                  },
-
-                  "& .MuiYearCalendar-button.Mui-selected:hover": {
-                    backgroundColor: "#357abd",
-                  },
-                }}
-              />
-            </LocalizationProvider>
+                  }}
+                >
+                  선택
+                </button>
+              </div>
+            </div>
           </Popover>
         </>
         <div className={styles.navButtons}>
