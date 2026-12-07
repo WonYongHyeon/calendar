@@ -3,12 +3,17 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouletteStore } from "../store/useRouletteStore";
 
-export function useChzzkChat(channelId) {
+export function useChzzkChat(channelId, onChatMessage) {
   const [status, setStatus] = useState("IDLE");
   const [errorMsg, setErrorMsg] = useState("");
   const wsRef = useRef(null);
   const pingRef = useRef(null);
+  const onChatMessageRef = useRef(onChatMessage);
   const processChatMessage = useRouletteStore((s) => s.processChatMessage);
+
+  useEffect(() => {
+    onChatMessageRef.current = onChatMessage;
+  }, [onChatMessage]);
 
   useEffect(() => {
     const cleanId = (channelId || "").trim();
@@ -125,9 +130,12 @@ export function useChzzkChat(channelId) {
 
                 const chatNickname = nickname || "시청자";
 
-                console.log(
-                  `[채팅 수신] ${chatNickname} -> "${cleanMsg}"`,
-                );
+                onChatMessageRef.current?.({
+                  uid,
+                  nickname: chatNickname,
+                  message: cleanMsg,
+                  profile,
+                });
 
                 processChatMessage(uid, chatNickname, cleanMsg);
               }

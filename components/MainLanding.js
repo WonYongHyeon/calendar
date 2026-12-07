@@ -11,6 +11,7 @@ import naverCafeIcon from "../src/images/naver_cafe.svg";
 import chzzkIcon from "../src/images/chzzk.png";
 import MonthlySchedule from "./MonthlySchedule";
 import RouletteTool from "./RouletteTool";
+import AttendanceTool from "./AttendanceTool";
 
 const TABS = [
   { key: "home", label: "홈" },
@@ -151,6 +152,7 @@ export default function MainLanding() {
   const [scheduleLoading, setScheduleLoading] = useState(true);
   const [scheduleError, setScheduleError] = useState(false);
   const [broadcastTool, setBroadcastTool] = useState(null);
+  const [attendanceOpened, setAttendanceOpened] = useState(false);
   const [songbookSongs, setSongbookSongs] = useState([]);
   const [songbookLoading, setSongbookLoading] = useState(false);
   const [songbookError, setSongbookError] = useState("");
@@ -1138,7 +1140,7 @@ export default function MainLanding() {
           </section>
         )}
 
-        {activeTab === "broadcast" && (
+        {activeTab === "broadcast" && broadcastTool !== "attendance" && (
           <section className={styles.broadcastSection} aria-label="방송도구">
             {!broadcastTool ? (
               <>
@@ -1151,8 +1153,14 @@ export default function MainLanding() {
                   >
                     룰렛
                   </button>
-                  <button type="button" disabled>
-                    준비 중
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setAttendanceOpened(true);
+                      setBroadcastTool("attendance");
+                    }}
+                  >
+                    출석표
                   </button>
                   <button type="button" disabled>
                     준비 중
@@ -1171,6 +1179,23 @@ export default function MainLanding() {
                 <RouletteTool />
               </>
             )}
+          </section>
+        )}
+
+        {attendanceOpened && (
+          <section
+            className={styles.broadcastSection}
+            aria-label="채팅 출석표"
+            hidden={activeTab !== "broadcast" || broadcastTool !== "attendance"}
+          >
+            <button
+              className={styles.backButton}
+              type="button"
+              onClick={() => setBroadcastTool(null)}
+            >
+              ← 방송도구 목록
+            </button>
+            <AttendanceTool />
           </section>
         )}
       </main>
