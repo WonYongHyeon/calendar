@@ -53,14 +53,45 @@ function formatBroadcastTime(time) {
   return match ? `${Number(match[1])}:${match[2]}` : time;
 }
 
+function getNextDateKey(dateKey) {
+  const [year, month, day] = dateKey.split("-").map(Number);
+  const nextDate = new Date(Date.UTC(year, month - 1, day + 1));
+  const nextYear = nextDate.getUTCFullYear();
+  const nextMonth = String(nextDate.getUTCMonth() + 1).padStart(2, "0");
+  const nextDay = String(nextDate.getUTCDate()).padStart(2, "0");
+  return `${nextYear}-${nextMonth}-${nextDay}`;
+}
+
+function getKstSecondsOfDay() {
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: "Asia/Seoul",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hourCycle: "h23",
+  }).formatToParts(new Date());
+  const hour = Number(parts.find((part) => part.type === "hour")?.value || 0);
+  const minute = Number(parts.find((part) => part.type === "minute")?.value || 0);
+  const second = Number(parts.find((part) => part.type === "second")?.value || 0);
+  return hour * 3600 + minute * 60 + second;
+}
+
+function getBroadcastTimeMinutes(time) {
+  const match = /^(\d{1,2}):(\d{2})$/.exec(time);
+  if (!match) return null;
+  const hours = Number(match[1]);
+  const minutes = Number(match[2]);
+  if (hours > 23 || minutes > 59) return null;
+  return hours * 60 + minutes;
+}
+
 function sortBroadcastTimes(times) {
-  const toMinutes = (value) => {
-    const [hours, minutes] = value.split(":").map(Number);
-    return hours * 60 + minutes;
-  };
   return times
     .slice()
-    .sort((first, second) => toMinutes(first) - toMinutes(second));
+    .sort(
+      (first, second) =>
+        getBroadcastTimeMinutes(first) - getBroadcastTimeMinutes(second),
+    );
 }
 
 function formatTitleHistoryTime(value) {
@@ -68,8 +99,6 @@ function formatTitleHistoryTime(value) {
   if (Number.isNaN(date.getTime())) return "";
   return new Intl.DateTimeFormat("ko-KR", {
     timeZone: "Asia/Seoul",
-    month: "2-digit",
-    day: "2-digit",
     hour: "2-digit",
     minute: "2-digit",
     hour12: false,
@@ -158,6 +187,8 @@ export default function MainLanding() {
   const [loggingOut, setLoggingOut] = useState(false);
   const [today, setToday] = useState(null);
   const [todaySchedule, setTodaySchedule] = useState(null);
+  const [tomorrowSchedule, setTomorrowSchedule] = useState(null);
+  const [currentKstSeconds, setCurrentKstSeconds] = useState(() => getKstSecondsOfDay());
   const [galleryItems, setGalleryItems] = useState([]);
   const [galleryIndex, setGalleryIndex] = useState(0);
   const [galleryPaused, setGalleryPaused] = useState(false);
@@ -256,6 +287,12 @@ export default function MainLanding() {
   }, []);
 
   useEffect(() => {
+    const updateKstTime = () => setCurrentKstSeconds(getKstSecondsOfDay());
+    const timer = setInterval(updateKstTime, 30_000);
+    return () => clearInterval(timer);
+  }, []);
+
+  useEffect(() => {
     if (activeTab !== "songbook") return undefined;
     let active = true;
     setSongbookLoading(true);
@@ -315,29 +352,37 @@ export default function MainLanding() {
   }, [galleryItems.length, galleryPaused]);
 
   const scheduleDateKey = today?.key;
-  const [scheduleYear, scheduleMonth] = scheduleDateKey?.split("-") || [];
+  const tomorrowDateKey = scheduleDateKey ? getNextDateKey(scheduleDateKey) : null;
 
   useEffect(() => {
-    if (!scheduleDateKey) return;
+    if (!scheduleDateKey || !tomorrowDateKey) return;
     let active = true;
     setScheduleLoading(true);
     setScheduleError(false);
 
-    fetch(
-      `/api/schedules?year=${scheduleYear}&month=${Number(scheduleMonth)}`,
-      {
-        cache: "no-store",
-      },
-    )
-      .then((response) => {
-        if (!response.ok) throw new Error("오늘 일정을 불러오지 못했습니다.");
+    const dateKeys = [scheduleDateKey, tomorrowDateKey];
+    const monthKeys = [...new Set(dateKeys.map((dateKey) => dateKey.slice(0, 7)))];
+
+    Promise.all(
+      monthKeys.map(async (monthKey) => {
+        const [year, month] = monthKey.split("-");
+        const response = await fetch(
+          `/api/schedules?year=${year}&month=${Number(month)}`,
+          { cache: "no-store" },
+        );
+        if (!response.ok) throw new Error("일정을 불러오지 못했습니다.");
         return response.json();
-      })
-      .then((data) => {
-        if (active) setTodaySchedule(data[scheduleDateKey] || null);
+      }),
+    )
+      .then((monthData) => {
+        const schedules = Object.assign({}, ...monthData);
+        if (active) {
+          setTodaySchedule(schedules[scheduleDateKey] || null);
+          setTomorrowSchedule(schedules[tomorrowDateKey] || null);
+        }
       })
       .catch((error) => {
-        console.error("Today's schedule error:", error);
+        console.error("Schedule loading error:", error);
         if (active) setScheduleError(true);
       })
       .finally(() => {
@@ -347,7 +392,7 @@ export default function MainLanding() {
     return () => {
       active = false;
     };
-  }, [scheduleDateKey]);
+  }, [scheduleDateKey, tomorrowDateKey]);
 
   useEffect(() => {
     let active = true;
@@ -379,6 +424,179 @@ export default function MainLanding() {
   useDialogKeyboardAccess(Boolean(zoomedProfileImage), profileImageDialogRef, () => {
     setZoomedProfileImage(null);
   });
+
+  const todayBroadcastMinutes = (todaySchedule?.broadcastTimes || [])
+    .map(getBroadcastTimeMinutes)
+    .filter(Number.isFinite);
+  const showTomorrowPlan =
+    live?.isLive === false &&
+    live?.status !== "unavailable" &&
+    todayBroadcastMinutes.length > 0 &&
+    currentKstSeconds > Math.max(...todayBroadcastMinutes) * 60;
+  const planDecisionReady =
+    !scheduleLoading &&
+    !scheduleError &&
+    live !== null &&
+    live.status !== "unavailable";
+  const showTomorrowAlongside = planDecisionReady && showTomorrowPlan;
+
+  function renderPlanContent(schedule, dayLabel) {
+    if (scheduleLoading) {
+      return (
+        <p className={styles.scheduleMessage}>
+          {dayLabel} 일정을 불러오고 있어요.
+        </p>
+      );
+    }
+    if (scheduleError) {
+      return (
+        <p className={styles.scheduleMessage}>
+          {dayLabel} 일정을 불러오지 못했어요. 잠시 후 다시 확인해 주세요.
+        </p>
+      );
+    }
+    if (schedule?.isBreakDay) {
+      return (
+        <div className={styles.breakDayMessage}>
+          <span>휴방</span>
+          <div>
+            <strong>{dayLabel}은 휴방이에요</strong>
+            {schedule.memo && <p>{schedule.memo}</p>}
+          </div>
+        </div>
+      );
+    }
+    if (!schedule) {
+      return (
+        <p className={styles.scheduleMessage}>
+          {dayLabel} 등록된 방송 일정이 없어요.
+        </p>
+      );
+    }
+
+    return (
+      <div className={styles.todayScheduleContent}>
+        {Array.isArray(schedule.broadcastTimes) &&
+          schedule.broadcastTimes.length > 0 && (
+            <div className={styles.scheduleTimesBlock}>
+              <h3>방송 시간</h3>
+              <div className={styles.scheduleTimeList}>
+                {sortBroadcastTimes(schedule.broadcastTimes).map((time) => (
+                  <span className={styles.scheduleTime} key={time}>
+                    {formatBroadcastTime(time)}
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
+
+        {Array.isArray(schedule.events) && schedule.events.length > 0 && (
+          <div className={styles.scheduleEventsBlock}>
+            <h3>오늘 할 일</h3>
+            <ul>
+              {schedule.events.map((event, index) => (
+                <li key={`${event.text}-${index}`}>{event.text}</li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+        {broadcastTitleHistory.length > 0 && (
+          <section
+            className={styles.broadcastTitleHistory}
+            aria-label="최근 방송 타임라인"
+          >
+            <h3>타임라인</h3>
+            <ol>
+              {broadcastTitleHistory
+                .slice()
+                .reverse()
+                .map((entry) => {
+                  const isCategoryEvent = entry.event_type === "category";
+                  const isEndEvent = entry.event_type === "live_end";
+                  const title = isCategoryEvent || isEndEvent ? "" : entry.live_title || "";
+                  const category = entry.live_category || "";
+                  const label =
+                    entry.event_type === "live_start"
+                      ? "방송 시작"
+                      : isEndEvent
+                        ? "방송 종료"
+                        : isCategoryEvent
+                          ? "카테고리 변경"
+                          : entry.event_type === "title_and_category"
+                            ? "방제·카테고리 변경"
+                            : "방제 변경";
+                  const eventClass =
+                    entry.event_type === "live_start"
+                      ? styles.broadcastTitleHistoryStart
+                      : isEndEvent
+                        ? styles.broadcastTitleHistoryEnd
+                        : isCategoryEvent
+                          ? styles.broadcastTitleHistoryCategory
+                          : styles.broadcastTitleHistoryChange;
+
+                  return (
+                    <li
+                      key={`${entry.observed_at}-${entry.event_type}-${entry.live_title}`}
+                    >
+                      <span
+                        className={`${styles.broadcastTitleHistoryEvent} ${eventClass}`}
+                      >
+                        {label}
+                      </span>
+                      <time dateTime={entry.observed_at}>
+                        {formatTitleHistoryTime(entry.observed_at)}
+                      </time>
+                      {title && (
+                        <>
+                          <span
+                            className={styles.broadcastTitleHistorySeparator}
+                            aria-hidden="true"
+                          >
+                            ·
+                          </span>
+                          <span
+                            className={styles.broadcastTitleHistoryTitle}
+                            title={title}
+                          >
+                            {title}
+                          </span>
+                        </>
+                      )}
+                      {category && (
+                        <>
+                          <span
+                            className={styles.broadcastTitleHistorySeparator}
+                            aria-hidden="true"
+                          >
+                            ·
+                          </span>
+                          <span
+                            className={styles.broadcastTitleHistoryCategoryText}
+                            title={category}
+                          >
+                            {category}
+                          </span>
+                        </>
+                      )}
+                    </li>
+                  );
+                })}
+            </ol>
+          </section>
+        )}
+
+        {schedule.memo && <p className={styles.scheduleMemo}>{schedule.memo}</p>}
+        {!schedule.broadcastTimes?.length &&
+          !schedule.events?.length &&
+          !schedule.memo && (
+            <p className={styles.scheduleMessage}>
+              {dayLabel} 등록된 방송 일정이 없어요.
+            </p>
+          )}
+      </div>
+    );
+  }
 
   async function handleGlobalLogout() {
     if (loggingOut) return;
@@ -626,119 +844,72 @@ export default function MainLanding() {
               {live?.isLive && live.liveTitle && (
                 <p className={styles.homeLiveTitle}>{live.liveTitle}</p>
               )}
-              {broadcastTitleHistory.length > 0 && (
-                <section className={styles.broadcastTitleHistory} aria-label="최근 방송 제목 변경 기록">
-                  <h2>최근 방제</h2>
-                  <ol>
-                    {broadcastTitleHistory.map((entry) => (
-                      <li key={`${entry.observed_at}-${entry.live_title}`}>
-                        <time dateTime={entry.observed_at}>
-                          {formatTitleHistoryTime(entry.observed_at)}
-                        </time>
-                        <span title={entry.live_title}>{entry.live_title}</span>
-                      </li>
-                    ))}
-                  </ol>
-                </section>
-              )}
               <div className={styles.homeDivider} aria-hidden="true" />
 
-              <section
-                className={styles.todayScheduleCard}
-                aria-label="오늘의 방송 일정"
-              >
-                <div className={styles.todayScheduleHeader}>
-                  <div>
-                    <span>
-                      TODAY PLAN
-                    </span>
+              <section className={styles.todayScheduleCard} aria-label="방송 일정">
+                {showTomorrowAlongside ? (
+                  <div className={styles.schedulePlanPair}>
+                    {[
+                      {
+                        date: "today",
+                        label: "오늘",
+                        title: "TODAY PLAN",
+                        schedule: todaySchedule,
+                      },
+                      {
+                        date: "tomorrow",
+                        label: "내일",
+                        title: "TOMORROW PLAN",
+                        schedule: tomorrowSchedule,
+                      },
+                    ].map((plan) => (
+                      <section
+                        className={styles.schedulePlanPanel}
+                        key={plan.date}
+                        aria-label={`${plan.label}의 방송 일정`}
+                      >
+                        <div className={styles.todayScheduleHeader}>
+                          <div>
+                            <span>{plan.title}</span>
+                          </div>
+                        </div>
+                        <div
+                          className={`${styles.todayScheduleBody} ${styles.scheduleState}`}
+                        >
+                          {renderPlanContent(plan.schedule, plan.label)}
+                        </div>
+                      </section>
+                    ))}
                   </div>
-                </div>
-
-                <div
-                  className={`${styles.todayScheduleBody} ${styles.scheduleState}`}
-                  key={
-                    scheduleLoading
-                      ? "loading"
-                      : scheduleError
-                        ? "error"
-                        : todaySchedule?.isBreakDay
-                          ? "break"
-                          : todaySchedule
-                            ? "loaded"
-                            : "empty"
-                  }
-                >
-                  {scheduleLoading ? (
-                    <p className={styles.scheduleMessage}>
-                      오늘 일정을 불러오고 있어요.
-                    </p>
-                  ) : scheduleError ? (
-                    <p className={styles.scheduleMessage}>
-                      오늘 일정을 불러오지 못했어요. 잠시 후 다시 확인해 주세요.
-                    </p>
-                  ) : todaySchedule?.isBreakDay ? (
-                    <div className={styles.breakDayMessage}>
-                      <span>휴방</span>
+                ) : (
+                  <>
+                    <div className={styles.todayScheduleHeader}>
                       <div>
-                        <strong>오늘은 휴방이에요</strong>
-                        {todaySchedule.memo && <p>{todaySchedule.memo}</p>}
+                        <span>
+                          {planDecisionReady
+                            ? "TODAY PLAN"
+                            : "PLAN"}
+                        </span>
                       </div>
                     </div>
-                  ) : todaySchedule ? (
-                    <div className={styles.todayScheduleContent}>
-                      {Array.isArray(todaySchedule.broadcastTimes) &&
-                        todaySchedule.broadcastTimes.length > 0 && (
-                          <div className={styles.scheduleTimesBlock}>
-                            <h3>방송 시간</h3>
-                            <div className={styles.scheduleTimeList}>
-                              {sortBroadcastTimes(
-                                todaySchedule.broadcastTimes,
-                              ).map((time) => (
-                                <span
-                                  className={styles.scheduleTime}
-                                  key={time}
-                                >
-                                  {formatBroadcastTime(time)}
-                                </span>
-                              ))}
-                            </div>
-                          </div>
-                        )}
-
-                      {Array.isArray(todaySchedule.events) &&
-                        todaySchedule.events.length > 0 && (
-                          <div className={styles.scheduleEventsBlock}>
-                            <h3>방송 내용</h3>
-                            <ul>
-                              {todaySchedule.events.map((event, index) => (
-                                <li key={`${event.text}-${index}`}>
-                                  {event.text}
-                                </li>
-                              ))}
-                            </ul>
-                          </div>
-                        )}
-
-                      {todaySchedule.memo && (
-                        <p className={styles.scheduleMemo}>
-                          {todaySchedule.memo}
-                        </p>
-                      )}
-                      {!todaySchedule.broadcastTimes?.length &&
-                        !todaySchedule.events?.length &&
-                        !todaySchedule.memo && (
-                          <p className={styles.scheduleMessage}>
-                            오늘 등록된 방송 일정이 없어요.
-                          </p>
-                        )}
+                    <div
+                      className={`${styles.todayScheduleBody} ${styles.scheduleState}`}
+                      key={
+                        scheduleLoading
+                          ? "loading"
+                          : scheduleError
+                            ? "error"
+                            : todaySchedule?.isBreakDay
+                              ? "break"
+                              : todaySchedule
+                                ? "loaded"
+                                : "empty"
+                      }
+                    >
+                      {renderPlanContent(todaySchedule, "오늘")}
                     </div>
-                  ) : (
-                    <p className={styles.scheduleMessage}>
-                      오늘 등록된 방송 일정이 없어요.
-                    </p>
-                  )}
-                </div>
+                  </>
+                )}
               </section>
             </div>
             <aside

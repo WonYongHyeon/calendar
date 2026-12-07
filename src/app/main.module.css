@@ -328,21 +328,20 @@
 
 .broadcastTitleHistory {
   flex: 0 0 auto;
-  margin: 16px 0 0 5px;
+  margin: 0;
   animation: homeIntroSlideIn 560ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
 }
 
-.broadcastTitleHistory h2 {
-  margin: 0 0 6px;
-  color: #858ba5;
-  font-size: 10px;
-  font-weight: 750;
-  letter-spacing: 0.08em;
+.broadcastTitleHistory h3 {
+  margin: 0 0 10px;
+  color: var(--color-text-muted);
+  font-size: 12px;
+  font-weight: 700;
 }
 
 .broadcastTitleHistory ol {
   display: grid;
-  gap: 4px;
+  gap: 5px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -352,20 +351,54 @@
   display: flex;
   min-width: 0;
   align-items: baseline;
-  gap: 10px;
+  gap: 8px;
   color: #6e7591;
-  font-size: 11px;
-  line-height: 1.5;
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.broadcastTitleHistoryEvent {
+  flex: 0 0 auto;
+  padding: 2px 7px;
+  border-radius: var(--radius-pill);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.broadcastTitleHistoryStart {
+  color: #347b65;
+  background: #e7f5ee;
+}
+
+.broadcastTitleHistoryChange {
+  color: #5866ad;
+  background: #eceefd;
+}
+
+.broadcastTitleHistoryEnd {
+  color: #b05262;
+  background: #ffedef;
+}
+
+.broadcastTitleHistoryCategory {
+  color: #86603a;
+  background: #fff2df;
 }
 
 .broadcastTitleHistory time {
   flex: 0 0 auto;
   color: #9ba1b6;
-  font-size: 10px;
+  font-size: 14px;
   font-variant-numeric: tabular-nums;
 }
 
-.broadcastTitleHistory li span {
+.broadcastTitleHistorySeparator {
+  flex: 0 0 auto;
+  color: #b5bad0;
+}
+
+.broadcastTitleHistoryTitle,
+.broadcastTitleHistoryCategoryText {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -396,6 +429,29 @@
   min-height: 0;
   margin-top: 24px;
   animation: homeIntroSlideIn 680ms cubic-bezier(0.2, 0.75, 0.25, 1) 480ms both;
+}
+
+.schedulePlanPair {
+  display: grid;
+  flex: 1 1 0;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(18px, 3vw, 36px);
+  min-height: 0;
+}
+
+.schedulePlanPanel {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.schedulePlanPanel .todayScheduleHeader {
+  margin-bottom: 16px;
+}
+
+.schedulePlanPanel .todayScheduleBody {
+  flex: 1 1 0;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -2229,6 +2285,15 @@
 
   .todayScheduleCard {
     flex: none;
+  }
+
+  .schedulePlanPair {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+
+  .schedulePlanPanel {
+    min-height: auto;
   }
 
   .todayScheduleBody {

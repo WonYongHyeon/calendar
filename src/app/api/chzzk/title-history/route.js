@@ -7,10 +7,10 @@ export const dynamic = "force-dynamic";
 export async function GET() {
   try {
     const { rows } = await sql`
-      SELECT live_title, observed_at
+      SELECT live_title, event_type, live_category, observed_at
       FROM broadcast_title_history
       ORDER BY observed_at DESC, id DESC
-      LIMIT 3;
+      LIMIT 6;
     `;
 
     return NextResponse.json(

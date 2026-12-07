@@ -31,12 +31,23 @@ async function checkBroadcastTitle(env) {
 
   const isLive = content.status === "OPEN";
   const previousState = await env.TITLE_STATE.get(STATE_KEY, "json");
+  const database = neon(env.POSTGRES_URL);
 
   if (!isLive) {
-    if (previousState?.isLive) {
+    if (!previousState || previousState.isLive) {
+      if (previousState?.isLive) {
+        await database`
+          INSERT INTO broadcast_title_history (channel_id, live_title, event_type, live_category)
+          VALUES (${env.LIVE_CHECK}, '뱅종', 'live_end', ${previousState.category || null})
+        `;
+      }
       await env.TITLE_STATE.put(
         STATE_KEY,
-        JSON.stringify({ isLive: false, title: null }),
+        JSON.stringify({
+          isLive: false,
+          title: null,
+          observedAt: new Date().toISOString(),
+        }),
       );
     }
     return;
@@ -44,21 +55,39 @@ async function checkBroadcastTitle(env) {
 
   const liveTitle = typeof content.liveTitle === "string" ? content.liveTitle.trim() : "";
   if (!liveTitle) throw new Error("Live status did not include a broadcast title.");
+  const liveCategory =
+    typeof content.liveCategoryValue === "string"
+      ? content.liveCategoryValue.trim()
+      : "";
 
-  if (previousState?.isLive && previousState.title === liveTitle) return;
+  const wasLive = previousState?.isLive === true;
+  const titleChanged = wasLive && previousState.title !== liveTitle;
+  const categoryChanged =
+    wasLive && (previousState.category || "") !== liveCategory;
+  if (wasLive && !titleChanged && !categoryChanged) return;
 
-  const database = neon(env.POSTGRES_URL);
+  const eventType = !wasLive
+    ? "live_start"
+    : titleChanged && categoryChanged
+      ? "title_and_category"
+      : categoryChanged
+        ? "category"
+        : "title";
   await database`
-    INSERT INTO broadcast_title_history (channel_id, live_title)
-    VALUES (${env.LIVE_CHECK}, ${liveTitle})
+    INSERT INTO broadcast_title_history (channel_id, live_title, event_type, live_category)
+    VALUES (${env.LIVE_CHECK}, ${liveTitle}, ${eventType}, ${liveCategory || null})
   `;
 
   // Update KV only after the DB write succeeds, so a failed insert is retried next minute.
   await env.TITLE_STATE.put(
     STATE_KEY,
-    JSON.stringify({ isLive: true, title: liveTitle }),
+    JSON.stringify({ isLive: true, title: liveTitle, category: liveCategory }),
   );
-  console.info("Broadcast title change recorded.");
+  console.info(
+    eventType === "live_start"
+      ? "Broadcast start recorded."
+      : "Broadcast title change recorded.",
+  );
 }
 
 export default {
