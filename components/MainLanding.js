@@ -63,6 +63,19 @@ function sortBroadcastTimes(times) {
     .sort((first, second) => toMinutes(first) - toMinutes(second));
 }
 
+function formatTitleHistoryTime(value) {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "";
+  return new Intl.DateTimeFormat("ko-KR", {
+    timeZone: "Asia/Seoul",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+  }).format(date);
+}
+
 function useDialogKeyboardAccess(isOpen, dialogRef, onClose) {
   const closeHandler = useRef(onClose);
   const returnFocusTo = useRef(null);
@@ -138,6 +151,7 @@ export default function MainLanding() {
   const profileTouchStartY = useRef(null);
   const profileImageDialogRef = useRef(null);
   const [live, setLive] = useState(null);
+  const [broadcastTitleHistory, setBroadcastTitleHistory] = useState([]);
   const [admin, setAdmin] = useState(null);
   const [authLoading, setAuthLoading] = useState(true);
   const [authError, setAuthError] = useState(false);
@@ -207,6 +221,29 @@ export default function MainLanding() {
       active = false;
     };
   }, []);
+
+  useEffect(() => {
+    if (activeTab !== "home") return undefined;
+    let active = true;
+
+    const loadBroadcastTitleHistory = async () => {
+      try {
+        const response = await fetch("/api/chzzk/title-history", { cache: "no-store" });
+        if (!response.ok) throw new Error("방제 기록 조회 실패");
+        const data = await response.json();
+        if (active) setBroadcastTitleHistory(data.items || []);
+      } catch (error) {
+        console.error("방제 기록 조회 오류:", error);
+      }
+    };
+
+    loadBroadcastTitleHistory();
+    const timer = window.setInterval(loadBroadcastTitleHistory, 60_000);
+    return () => {
+      active = false;
+      window.clearInterval(timer);
+    };
+  }, [activeTab]);
 
   useEffect(() => {
     const updateToday = () => {
@@ -588,6 +625,21 @@ export default function MainLanding() {
 
               {live?.isLive && live.liveTitle && (
                 <p className={styles.homeLiveTitle}>{live.liveTitle}</p>
+              )}
+              {broadcastTitleHistory.length > 0 && (
+                <section className={styles.broadcastTitleHistory} aria-label="최근 방송 제목 변경 기록">
+                  <h2>최근 방제</h2>
+                  <ol>
+                    {broadcastTitleHistory.map((entry) => (
+                      <li key={`${entry.observed_at}-${entry.live_title}`}>
+                        <time dateTime={entry.observed_at}>
+                          {formatTitleHistoryTime(entry.observed_at)}
+                        </time>
+                        <span title={entry.live_title}>{entry.live_title}</span>
+                      </li>
+                    ))}
+                  </ol>
+                </section>
               )}
               <div className={styles.homeDivider} aria-hidden="true" />
 

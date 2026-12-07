@@ -26,6 +26,7 @@ SONGBOOK_WRITE_SECRET=같은_비밀키를_Apps_Script에도_저장
 
 - **일정·관리자·홈 이미지:** PostgreSQL 데이터베이스를 사용해요. `POSTGRES_URL`에 연결 문자열을 설정해 주세요.
 - **방송 상태:** 치지직 채널 ID를 `LIVE_CHECK`에 설정해요.
+- **방송 제목 이력:** Cloudflare Cron Worker가 매분 방제를 확인해요. 직전 상태는 Workers KV에 두고, 방제가 바뀌거나 새 방송이 시작될 때만 Neon의 `broadcast_title_history` 테이블에 저장해요. 준비 방법은 아래를 참고해 주세요.
 - **주간 방송 영상:** YouTube Data API 키를 `YOUTUBE_API_KEY`에 설정해요.
 - **노래책:** Google 시트의 공개 CSV를 읽고, 관리자 등록은 Apps Script 웹 앱을 통해 시트에 추가해요. Apps Script 코드는 [`scripts/songbook-google-apps-script.js`](scripts/songbook-google-apps-script.js)에 있어요. 시트 열은 `분류 / 가수 / 제목 / 비고 / 이미지 주소` 순서로 사용해요.
 - **홈 이미지 테이블:** 새 데이터베이스에는 [`sql/create_home_gallery_items.sql`](sql/create_home_gallery_items.sql)을 적용해요. 기존 테이블을 최신 구조로 바꿀 때는 [`sql/migrate_home_gallery_nickname_to_registered_at.sql`](sql/migrate_home_gallery_nickname_to_registered_at.sql)을 한 번 실행해요. 이 마이그레이션은 기존 닉네임 열을 삭제하고 등록일 열을 추가해요.
@@ -39,6 +40,27 @@ npm run deploy
 ```
 
 이 명령은 OpenNext 빌드 후 Wrangler로 배포해요. Cloudflare 배포 권한이 설정된 환경에서 실행해 주세요.
+
+## 방송 제목 변경 기록 설정
+
+1. Neon SQL Editor에서 [`sql/create_broadcast_title_history.sql`](sql/create_broadcast_title_history.sql)을 실행해요.
+2. 터미널에서 KV 네임스페이스를 만들어요.
+
+   ```bash
+   npx wrangler kv namespace create TITLE_STATE
+   ```
+
+   출력된 ID를 `wrangler.broadcast-monitor.jsonc`의 `REPLACE_WITH_KV_NAMESPACE_ID` 자리에 넣어요. 이 KV는 마지막 방송 상태 한 건만 기억해요.
+
+3. 별도 Worker에 치지직 채널 ID와 Neon 연결 주소를 Secret으로 등록하고 배포해요.
+
+   ```bash
+   npx wrangler secret put LIVE_CHECK --config wrangler.broadcast-monitor.jsonc
+   npx wrangler secret put POSTGRES_URL --config wrangler.broadcast-monitor.jsonc
+   npm run deploy:title-monitor
+   ```
+
+   Secret 등록 시 기존 Cloudflare 앱에서 사용하는 `LIVE_CHECK` 채널 ID와 Neon의 `POSTGRES_URL` 값을 입력해요. 배포 후 Cron Trigger가 매분 실행돼요. 방제가 바뀌면 DB에 기록하고, 방송이 오프라인이면 KV 상태를 초기화해 다음 방송의 같은 제목도 새 기록으로 남겨요. 홈 화면에는 최근 기록 3개를 표시해요.
 
 ## 프로젝트 구조
 
