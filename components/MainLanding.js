@@ -438,6 +438,50 @@ export default function MainLanding() {
     setZoomedProfileImage(null);
   });
 
+  useEffect(() => {
+    const tabByNumber = {
+      "1": "home",
+      "2": "haevelyn",
+      "3": "schedule",
+      "4": "songbook",
+      "5": "broadcast",
+    };
+
+    const handleTabShortcut = (event) => {
+      const nextTab = tabByNumber[event.key];
+      if (
+        !nextTab ||
+        event.defaultPrevented ||
+        event.altKey ||
+        event.ctrlKey ||
+        event.metaKey ||
+        event.shiftKey
+      ) {
+        return;
+      }
+
+      const target = event.target;
+      if (
+        target instanceof Element &&
+        (target.matches("input, textarea, select, [role='textbox']") ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+
+      if (document.querySelector('[aria-modal="true"], [role="dialog"]')) {
+        return;
+      }
+
+      event.preventDefault();
+      setActiveTab(nextTab);
+      if (nextTab !== "broadcast") setBroadcastTool(null);
+    };
+
+    window.addEventListener("keydown", handleTabShortcut);
+    return () => window.removeEventListener("keydown", handleTabShortcut);
+  }, []);
+
   const todayBroadcastMinutes = (todaySchedule?.broadcastTimes || [])
     .map(getBroadcastTimeMinutes)
     .filter(Number.isFinite);
