@@ -501,6 +501,8 @@ export default function MainLanding() {
           </div>
         )}
 
+        {schedule.memo && <p className={styles.scheduleMemo}>{schedule.memo}</p>}
+
         {broadcastTitleHistory.length > 0 && (
           <section
             className={styles.broadcastTitleHistory}
@@ -585,8 +587,6 @@ export default function MainLanding() {
             </ol>
           </section>
         )}
-
-        {schedule.memo && <p className={styles.scheduleMemo}>{schedule.memo}</p>}
         {!schedule.broadcastTimes?.length &&
           !schedule.events?.length &&
           !schedule.memo && (
@@ -1374,7 +1374,7 @@ export default function MainLanding() {
                     type="button"
                     onClick={() => setBroadcastTool("roulette")}
                   >
-                    룰렛
+                    룰렛 투표
                   </button>
                   <button
                     type="button"
@@ -1383,7 +1383,7 @@ export default function MainLanding() {
                       setBroadcastTool("attendance");
                     }}
                   >
-                    출석표
+                    닉네임 수집
                   </button>
                   <button type="button" disabled>
                     준비 중
@@ -1408,7 +1408,7 @@ export default function MainLanding() {
         {attendanceOpened && (
           <section
             className={styles.broadcastSection}
-            aria-label="채팅 출석표"
+            aria-label="닉네임 수집"
             hidden={activeTab !== "broadcast" || broadcastTool !== "attendance"}
           >
             <button

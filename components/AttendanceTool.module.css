@@ -755,3 +755,81 @@
     gap: 3px;
   }
 }
+
+:global(html[data-theme="dark"]) .status,
+:global(html[data-theme="dark"]) .connectForm,
+:global(html[data-theme="dark"]) .records,
+:global(html[data-theme="dark"]) .roulettePanel,
+:global(html[data-theme="dark"]) .messagePane,
+:global(html[data-theme="dark"]) .messagePaneHeader,
+:global(html[data-theme="dark"]) .attendeePane li button,
+:global(html[data-theme="dark"]) .rouletteHelpTooltip,
+:global(html[data-theme="dark"]) .rouletteHelpButton,
+:global(html[data-theme="dark"]) .clearWinnersButton,
+:global(html[data-theme="dark"]) .recordsHeader button {
+  border-color: var(--color-border);
+  color: var(--color-ink-soft);
+  background: var(--color-surface);
+}
+
+:global(html[data-theme="dark"]) .attendeePane,
+:global(html[data-theme="dark"]) .rouletteOptions button,
+:global(html[data-theme="dark"]) .winnerHistory li,
+:global(html[data-theme="dark"]) .messagePaneHeader button,
+:global(html[data-theme="dark"]) .rouletteResult,
+:global(html[data-theme="dark"]) .chatMessageList li {
+  border-color: var(--color-border-strong);
+  color: var(--color-ink-soft);
+  background: var(--color-surface-soft);
+}
+
+:global(html[data-theme="dark"]) .formRow input {
+  border-color: var(--color-border-strong);
+  color: var(--color-ink);
+  background: var(--color-surface-soft);
+}
+
+:global(html[data-theme="dark"]) .connectForm label,
+:global(html[data-theme="dark"]) .recordsHeader strong,
+:global(html[data-theme="dark"]) .attendeePane h2,
+:global(html[data-theme="dark"]) .rouletteHeader h2,
+:global(html[data-theme="dark"]) .rouletteResult strong,
+:global(html[data-theme="dark"]) .messagePaneHeader h2,
+:global(html[data-theme="dark"]) .chatMessageList li p {
+  color: var(--color-ink-soft);
+}
+
+:global(html[data-theme="dark"]) .attendeePane h2 {
+  border-color: var(--color-border-strong);
+  background: var(--color-surface-soft);
+}
+
+:global(html[data-theme="dark"]) .attendeePane li button:hover,
+:global(html[data-theme="dark"]) .rouletteOptions button.rouletteOptionActive {
+  border-color: var(--color-brand);
+  color: var(--color-brand-strong);
+  background: var(--color-brand-soft);
+}
+
+:global(html[data-theme="dark"]) .rouletteResult {
+  background: linear-gradient(135deg, #282c42, #242638);
+}
+
+:global(html[data-theme="dark"]) .stopButton {
+  color: #ffadb7;
+  background: #442a34;
+}
+
+:global(html[data-theme="dark"]) .spinAttendanceButton {
+  border: 1px solid #4c5277;
+  color: var(--color-ink-soft);
+  background: linear-gradient(135deg, #414766, #343a56);
+  box-shadow: 0 6px 16px rgba(5, 7, 15, 0.2);
+}
+
+:global(html[data-theme="dark"]) .spinAttendanceButton:disabled {
+  border-color: var(--color-border-strong);
+  color: var(--color-text-secondary);
+  background: #292c40;
+  box-shadow: none;
+}

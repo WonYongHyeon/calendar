@@ -787,7 +787,7 @@ const Calendar = ({ isAdmin = false, fitViewport = false }) => {
                     className={eventClass}
                     style={{
                       backgroundColor: eventColor,
-                      color: "#333",
+                      color: "var(--color-event-label)",
                     }}
                   >
                     {evt.text}

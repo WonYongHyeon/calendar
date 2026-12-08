@@ -463,3 +463,41 @@
   outline: 2px solid #6366f1;
   outline-offset: 2px;
 }
+
+:global(html[data-theme="dark"]) .page {
+  background: linear-gradient(135deg, #1b2637, var(--color-canvas), #2a2031);
+}
+
+:global(html[data-theme="dark"]) .card,
+:global(html[data-theme="dark"]) .backButton,
+:global(html[data-theme="dark"]) .secondaryButton,
+:global(html[data-theme="dark"]) .resetForm {
+  border-color: var(--color-border);
+  color: var(--color-ink);
+  background: var(--color-surface);
+}
+
+:global(html[data-theme="dark"]) .adminItem,
+:global(html[data-theme="dark"]) .resetForm input,
+:global(html[data-theme="dark"]) .inputGroup input {
+  border-color: var(--color-border-strong);
+  color: var(--color-ink-soft);
+  background: var(--color-surface-soft);
+}
+
+:global(html[data-theme="dark"]) .header p,
+:global(html[data-theme="dark"]) .count,
+:global(html[data-theme="dark"]) .adminDetails,
+:global(html[data-theme="dark"]) .description,
+:global(html[data-theme="dark"]) .backLink,
+:global(html[data-theme="dark"]) .usernameValue {
+  color: var(--color-text-secondary);
+}
+
+:global(html[data-theme="dark"]) .error {
+  background: #442a34;
+}
+
+:global(html[data-theme="dark"]) .success {
+  background: #243d35;
+}

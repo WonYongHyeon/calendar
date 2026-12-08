@@ -263,6 +263,16 @@
   flex: 1;
 }
 
+.duplicateVoteOn {
+  background: #e5f6ee;
+  color: #31845e;
+}
+
+.duplicateVoteOff {
+  background: #f0effb;
+  color: #514e86;
+}
+
 .secondaryBtn:hover {
   background: #e8e6f8;
   border-color: #d8d5f0;
@@ -341,7 +351,7 @@
 
 .sourceModeIndicator {
   position: absolute;
-  z-index: -1;
+  z-index: 0;
   top: 4px;
   bottom: 4px;
   left: 4px;
@@ -511,4 +521,118 @@
 
 .emptyItem strong {
   color: #625eb8;
+}
+
+:global(html[data-theme="dark"]) .page,
+:global(html[data-theme="dark"]) .obsPage {
+  color: var(--color-ink);
+}
+
+:global(html[data-theme="dark"]) .title,
+:global(html[data-theme="dark"]) .label,
+:global(html[data-theme="dark"]) .itemLabel {
+  color: var(--color-ink-soft);
+}
+
+:global(html[data-theme="dark"]) .subtitle,
+:global(html[data-theme="dark"]) .smallLabel,
+:global(html[data-theme="dark"]) .checkboxLabel,
+:global(html[data-theme="dark"]) .listHeader,
+:global(html[data-theme="dark"]) .itemMeta {
+  color: var(--color-text-secondary);
+}
+
+:global(html[data-theme="dark"]) .panel,
+:global(html[data-theme="dark"]) .input,
+:global(html[data-theme="dark"]) .miniInput,
+:global(html[data-theme="dark"]) .itemRow,
+:global(html[data-theme="dark"]) .iconBtn {
+  border-color: var(--color-border);
+  color: var(--color-ink-soft);
+  background: var(--color-surface);
+}
+
+:global(html[data-theme="dark"]) .input,
+:global(html[data-theme="dark"]) .miniInput {
+  background: var(--color-surface-soft);
+}
+
+:global(html[data-theme="dark"]) .input::placeholder {
+  color: var(--color-text-subtle);
+}
+
+:global(html[data-theme="dark"]) .winnerBanner {
+  border-color: #5b5137;
+  color: #efdaa0;
+  background: #393326;
+}
+
+:global(html[data-theme="dark"]) .optionsBox,
+:global(html[data-theme="dark"]) .sourceModeSwitch,
+:global(html[data-theme="dark"]) .itemRow,
+:global(html[data-theme="dark"]) .secondaryBtn,
+:global(html[data-theme="dark"]) .badge {
+  border-color: var(--color-border-strong);
+  color: var(--color-ink-soft);
+  background-color: var(--color-surface-soft);
+}
+
+:global(html[data-theme="dark"]) .sourceModeOptionActive,
+:global(html[data-theme="dark"]) .secondaryBtn:hover,
+:global(html[data-theme="dark"]) .iconBtn:hover:not(:disabled) {
+  border-color: var(--color-brand);
+  color: var(--color-brand-strong);
+  background: var(--color-brand-soft);
+}
+
+:global(html[data-theme="dark"]) .sourceModeOptionActive {
+  border-color: transparent;
+  background: transparent;
+}
+
+:global(html[data-theme="dark"]) .duplicateVoteOn,
+:global(html[data-theme="dark"]) .duplicateVoteOff {
+  border-color: var(--color-border-strong);
+  color: var(--color-ink-soft);
+  background: #30344c;
+}
+
+:global(html[data-theme="dark"]) .startVoteBtn {
+  border-color: #4c5277;
+  background: linear-gradient(135deg, #414766, #343a56);
+  box-shadow: 0 6px 16px rgba(5, 7, 15, 0.2);
+}
+
+:global(html[data-theme="dark"]) .startVoteBtn:disabled {
+  border-color: var(--color-border-strong);
+  color: var(--color-text-secondary);
+  background: #292c40;
+  box-shadow: none;
+}
+
+:global(html[data-theme="dark"]) .rouletteResult {
+  border-color: var(--color-border);
+  background: linear-gradient(135deg, #282c42, #242638);
+}
+
+:global(html[data-theme="dark"]) .rouletteResult strong,
+:global(html[data-theme="dark"]) .rouletteTickerTrack > strong,
+:global(html[data-theme="dark"]) .rouletteNameWinner {
+  color: var(--color-ink-soft);
+}
+
+:global(html[data-theme="dark"]) .status_CONNECTED {
+  color: #8dd8ad;
+  background: #263e35;
+}
+
+:global(html[data-theme="dark"]) .status_CONNECTING {
+  color: #a8c9f3;
+  background: #28374a;
+}
+
+:global(html[data-theme="dark"]) .status_ERROR,
+:global(html[data-theme="dark"]) .dangerBtn {
+  color: #ffadb7;
+  background: #442a34;
 }

@@ -1842,3 +1842,97 @@ button {
     height: 300px;
   }
 }
+
+html[data-theme="dark"] .cafe-page {
+  color: var(--cafe-text);
+}
+
+html[data-theme="dark"] .cafe-section,
+html[data-theme="dark"] .schedule-day,
+html[data-theme="dark"] .schedule-day.is-today,
+html[data-theme="dark"] .video-card,
+html[data-theme="dark"] .youtube-sidebar {
+  border-color: var(--cafe-border);
+  color: var(--cafe-text);
+  background-color: var(--cafe-surface);
+}
+
+html[data-theme="dark"] .schedule-day:hover,
+html[data-theme="dark"] .schedule-day.is-today:hover,
+html[data-theme="dark"] .youtube-list-item:hover,
+html[data-theme="dark"] .youtube-list-item.selected {
+  background-color: var(--cafe-hover);
+}
+
+html[data-theme="dark"] .schedule-day.other-month,
+html[data-theme="dark"] .schedule-day.is-break-day,
+html[data-theme="dark"] .schedule-day.is-break-day.is-today {
+  color: var(--cafe-text-secondary);
+  background-color: #202333;
+}
+
+html[data-theme="dark"] .section-title h2,
+html[data-theme="dark"] .day-date,
+html[data-theme="dark"] .schedule-day .event-time,
+html[data-theme="dark"] .video-info h3,
+html[data-theme="dark"] .youtube-current-info h3,
+html[data-theme="dark"] .youtube-list-title {
+  color: var(--cafe-text);
+}
+
+html[data-theme="dark"] .day-name,
+html[data-theme="dark"] .schedule-header,
+html[data-theme="dark"] .youtube-list-header {
+  border-color: var(--cafe-border);
+  background-color: var(--cafe-surface-soft);
+}
+
+html[data-theme="dark"] .schedule-event.type1,
+html[data-theme="dark"] .schedule-event.morning {
+  --event-bg: #30445d;
+}
+
+html[data-theme="dark"] .schedule-event.type2,
+html[data-theme="dark"] .schedule-event.evening {
+  --event-bg: #563c4b;
+}
+
+html[data-theme="dark"] .schedule-event.type3 {
+  --event-bg: #413956;
+}
+
+html[data-theme="dark"] .schedule-event.type4 {
+  --event-bg: #2e4a40;
+}
+
+html[data-theme="dark"] .schedule-event.personal {
+  --event-bg: #51462f;
+}
+
+html[data-theme="dark"] .schedule-day .schedule-event:not(.off):not(.time-only) .event-title,
+html[data-theme="dark"] .schedule-modal .schedule-event:not(.off):not(.time-only) .event-title {
+  color: #e4e7f5;
+}
+
+html[data-theme="dark"] .schedule-modal,
+html[data-theme="dark"] .youtube-list-item {
+  border-color: var(--cafe-border);
+  color: var(--cafe-text);
+  background-color: var(--cafe-surface);
+}
+
+html[data-theme="dark"] .schedule-modal-header h3,
+html[data-theme="dark"] .schedule-modal .event-time,
+html[data-theme="dark"] .youtube-list-info .youtube-list-title {
+  color: var(--cafe-text);
+}
+
+html[data-theme="dark"] .schedule-modal .schedule-event.off .event-title {
+  color: var(--cafe-text-secondary);
+  background-color: #303344;
+}
+
+html[data-theme="dark"] .youtube-list-thumbnail,
+html[data-theme="dark"] .video-empty {
+  background-color: var(--cafe-surface-soft);
+}

@@ -437,6 +437,53 @@
   }
 }
 
+:global(html[data-theme="dark"]) .page {
+  background: linear-gradient(135deg, #1b2637, var(--color-canvas), #2a2031);
+}
+
+:global(html[data-theme="dark"]) .card,
+:global(html[data-theme="dark"]) .backButton,
+:global(html[data-theme="dark"]) .detailButton,
+:global(html[data-theme="dark"]) .pagination button,
+:global(html[data-theme="dark"]) .restoreDialog,
+:global(html[data-theme="dark"]) .restoreCancel {
+  border-color: var(--color-border);
+  color: var(--color-ink);
+  background: var(--color-surface);
+}
+
+:global(html[data-theme="dark"]) .filterGroup select,
+:global(html[data-theme="dark"]) .historyItem,
+:global(html[data-theme="dark"]) .beforeBox,
+:global(html[data-theme="dark"]) .afterBox,
+:global(html[data-theme="dark"]) .restoreBox,
+:global(html[data-theme="dark"]) .restoreWarning {
+  border-color: var(--color-border-strong);
+  color: var(--color-ink-soft);
+  background: var(--color-surface-soft);
+}
+
+:global(html[data-theme="dark"]) .header p,
+:global(html[data-theme="dark"]) .description,
+:global(html[data-theme="dark"]) .filterGroup label,
+:global(html[data-theme="dark"]) .count,
+:global(html[data-theme="dark"]) .timestamp,
+:global(html[data-theme="dark"]) .itemInfo span,
+:global(html[data-theme="dark"]) .changeItem h4,
+:global(html[data-theme="dark"]) .restoreDescription,
+:global(html[data-theme="dark"]) .restoreNotice {
+  color: var(--color-text-secondary);
+}
+
+:global(html[data-theme="dark"]) .itemInfo strong,
+:global(html[data-theme="dark"]) .restoreBox pre {
+  color: var(--color-ink-soft);
+}
+
+:global(html[data-theme="dark"]) .restoreOverlay {
+  background: rgba(5, 7, 15, 0.72);
+}
+
 /* =====================================
    일정 복구 버튼
 ===================================== */

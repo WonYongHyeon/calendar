@@ -2669,3 +2669,161 @@
     min-height: auto;
   }
 }
+
+:global(html[data-theme="dark"]) .page {
+  color: var(--color-ink);
+  background:
+    radial-gradient(circle at 5% 0%, rgba(62, 67, 111, 0.28), transparent 35%),
+    radial-gradient(circle at 95% 10%, rgba(83, 55, 91, 0.2), transparent 30%),
+    var(--color-canvas);
+}
+
+:global(html[data-theme="dark"]) .topHeader {
+  border-color: var(--color-border-strong);
+  background: rgba(31, 34, 51, 0.96);
+}
+
+:global(html[data-theme="dark"]) .homeMain {
+  background:
+    radial-gradient(ellipse at 12% 8%, rgba(58, 64, 107, 0.3), transparent 38%),
+    radial-gradient(ellipse at 88% 92%, rgba(89, 58, 86, 0.2), transparent 36%),
+    #191c2a;
+}
+
+:global(html[data-theme="dark"]) .globalAuthBar,
+:global(html[data-theme="dark"]) .mainTabs :global(.ant-tabs-tab-btn),
+:global(html[data-theme="dark"]) .profileSubtitle,
+:global(html[data-theme="dark"]) .profileFact dt,
+:global(html[data-theme="dark"]) .profileFact dd,
+:global(html[data-theme="dark"]) .profileFanDescription,
+:global(html[data-theme="dark"]) .profileFanFacts dd,
+:global(html[data-theme="dark"]) .songbookListHeader,
+:global(html[data-theme="dark"]) .songbookSongInfo strong,
+:global(html[data-theme="dark"]) .songbookDetailPane h2,
+:global(html[data-theme="dark"]) .songbookForm label,
+:global(html[data-theme="dark"]) .footerLinks a,
+:global(html[data-theme="dark"]) .privacyBody {
+  color: var(--color-text);
+}
+
+:global(html[data-theme="dark"]) .globalAuthBar a,
+:global(html[data-theme="dark"]) .globalAuthBar button,
+:global(html[data-theme="dark"]) .homeDate,
+:global(html[data-theme="dark"]) .liveStatus,
+:global(html[data-theme="dark"]) .profileFact,
+:global(html[data-theme="dark"]) .profileFanInfo,
+:global(html[data-theme="dark"]) .profileSocialLinks a,
+:global(html[data-theme="dark"]) .songbookCategoryFilter,
+:global(html[data-theme="dark"]) .songbookAdminPane,
+:global(html[data-theme="dark"]) .songbookDetailPane,
+:global(html[data-theme="dark"]) .songbookArtworkPreview,
+:global(html[data-theme="dark"]) .privacyDialog,
+:global(html[data-theme="dark"]) .galleryDialog {
+  border-color: var(--color-border);
+  background-color: var(--color-surface);
+}
+
+:global(html[data-theme="dark"]) .globalAdminName,
+:global(html[data-theme="dark"]) .profileFanFacts > div,
+:global(html[data-theme="dark"]) .songbookRow:hover,
+:global(html[data-theme="dark"]) .songbookRowSelected,
+:global(html[data-theme="dark"]) .songbookForm select,
+:global(html[data-theme="dark"]) .songbookForm textarea,
+:global(html[data-theme="dark"]) .songbookForm input,
+:global(html[data-theme="dark"]) .galleryForm input,
+:global(html[data-theme="dark"]) .privacyClose,
+:global(html[data-theme="dark"]) .songbookCoverShell {
+  border-color: var(--color-border-strong);
+  color: var(--color-ink-soft);
+  background-color: var(--color-surface-soft);
+}
+
+:global(html[data-theme="dark"]) .homeDivider {
+  background: linear-gradient(90deg, var(--color-border-strong), transparent);
+}
+
+:global(html[data-theme="dark"]) .homeLiveTitle,
+:global(html[data-theme="dark"]) .scheduleEventsBlock li,
+:global(html[data-theme="dark"]) .scheduleMemo,
+:global(html[data-theme="dark"]) .profileCharacterHeading h1,
+:global(html[data-theme="dark"]) .profileFanInfo h1,
+:global(html[data-theme="dark"]) .songbookHeading h1,
+:global(html[data-theme="dark"]) .songbookDetailPane h2 {
+  color: var(--color-ink-soft);
+}
+
+:global(html[data-theme="dark"]) .todayScheduleHeader > div > span,
+:global(html[data-theme="dark"]) .scheduleTime,
+:global(html[data-theme="dark"]) .songbookCategoryTag,
+:global(html[data-theme="dark"]) .songbookDetailCategory {
+  color: var(--color-brand-strong);
+}
+
+:global(html[data-theme="dark"]) .profileSlide,
+:global(html[data-theme="dark"]) .profileSlideCharacter,
+:global(html[data-theme="dark"]) .profileSlideFanCharacter {
+  background: linear-gradient(145deg, #202438, #29243a);
+}
+
+:global(html[data-theme="dark"]) .songbookRowSelected,
+:global(html[data-theme="dark"]) .songbookRow:hover,
+:global(html[data-theme="dark"]) .profilePageNav .profilePageActive {
+  border-color: var(--color-border-strong);
+  background-color: var(--color-brand-soft);
+}
+
+:global(html[data-theme="dark"]) .songbookCoverShell,
+:global(html[data-theme="dark"]) .songbookArtworkPreview,
+:global(html[data-theme="dark"]) .songbookSheetLink {
+  background: linear-gradient(145deg, #292d43, #242536);
+}
+
+:global(html[data-theme="dark"]) .footer {
+  border-color: var(--color-border);
+  color: var(--color-text-muted);
+  background: rgba(35, 38, 56, 0.72);
+}
+
+:global(html[data-theme="dark"]) .songbookForm input::placeholder,
+:global(html[data-theme="dark"]) .songbookForm textarea::placeholder,
+:global(html[data-theme="dark"]) .galleryForm input::placeholder {
+  color: var(--color-text-subtle);
+}
+
+:global(html[data-theme="dark"]) .homeGalleryMessage,
+:global(html[data-theme="dark"]) .profileTopline,
+:global(html[data-theme="dark"]) .profileSlideFooter,
+:global(html[data-theme="dark"]) .profileCharacterHeading p,
+:global(html[data-theme="dark"]) .profileFanFacts dt,
+:global(html[data-theme="dark"]) .profileScrollLabel,
+:global(html[data-theme="dark"]) .songbookMessage,
+:global(html[data-theme="dark"]) .songbookAdminHeading p,
+:global(html[data-theme="dark"]) .songbookFormFooter p {
+  color: var(--color-text-secondary);
+}
+
+:global(html[data-theme="dark"]) .galleryAddButton {
+  border-color: var(--color-border-strong);
+  color: var(--color-brand-strong);
+  background: rgba(39, 43, 63, 0.96);
+}
+
+:global(html[data-theme="dark"]) .galleryAddButton:hover {
+  border-color: var(--color-brand);
+  background: #303550;
+}
+
+:global(html[data-theme="dark"]) .songbookNoArtwork,
+:global(html[data-theme="dark"]) .songbookPreviewButton {
+  border-color: var(--color-border-strong);
+  color: var(--color-ink-soft);
+  background: var(--color-surface-soft);
+}
+
+:global(html[data-theme="dark"]) .homeFanartSpace::before {
+  background: radial-gradient(circle, rgba(62, 68, 119, 0.32), rgba(66, 53, 81, 0.12) 52%, transparent 72%);
+}
+
+:global(html[data-theme="dark"]) .privacyBackdrop {
+  background: rgba(5, 7, 15, 0.72);
+}

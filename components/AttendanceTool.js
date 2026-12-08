@@ -251,7 +251,7 @@ export default function AttendanceTool() {
     <div className={styles.attendanceTool}>
       <header className={styles.header}>
         <div>
-          <h1>채팅 출석표</h1>
+          <h1>닉네임 수집</h1>
           <p>채팅에 참여한 닉네임과 각 참여자의 채팅 기록을 모아요.</p>
         </div>
         <span className={`${styles.status} ${isRecording ? styles.statusLive : ""}`}>
@@ -299,7 +299,7 @@ export default function AttendanceTool() {
       </form>
 
       <div className={styles.recordsHeader}>
-        <strong>실시간 출석 기록</strong>
+        <strong>실시간 채팅 참여자</strong>
         <span>{attendees.length}명 참여 · {attendees.reduce((sum, person) => sum + person.count, 0)}개 메시지</span>
         <button type="button" onClick={clearRecords} disabled={!attendees.length}>기록 비우기</button>
       </div>
@@ -380,15 +380,15 @@ export default function AttendanceTool() {
         )}
       </div>
 
-      <section className={styles.roulettePanel} aria-label="출석자 룰렛">
+      <section className={styles.roulettePanel} aria-label="참여자 룰렛">
         <div className={styles.rouletteHeader}>
           <div>
             <div className={styles.rouletteTitleRow}>
-              <h2>출석자 룰렛</h2>
+              <h2>참여자 룰렛</h2>
               <button
                 type="button"
                 className={styles.rouletteHelpButton}
-                aria-label="출석자 룰렛 안내"
+                aria-label="참여자 룰렛 안내"
                 aria-describedby="attendance-roulette-help"
               >
                 ?

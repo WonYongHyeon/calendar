@@ -23,6 +23,7 @@
   --color-event-special: #e9ddff;
   --color-event-other: #d7f7e2;
   --color-event-personal: #fff0c2;
+  --color-event-label: #333;
 
   --space-1: 4px;
   --space-2: 8px;
@@ -51,12 +52,133 @@
   --modal-overlay-color: rgba(35, 39, 60, 0.38);
 }
 
+html[data-theme="dark"] {
+  color-scheme: dark;
+
+  --color-brand: #929df0;
+  --color-brand-strong: #b2baff;
+  --color-brand-soft: #282c45;
+  --color-brand-pale: #303550;
+  --color-ink: #f0f1fb;
+  --color-ink-soft: #d8daec;
+  --color-text: #c0c4d8;
+  --color-text-secondary: #aab1d7;
+  --color-text-muted: #a1a7c0;
+  --color-text-subtle: #8c93ad;
+  --color-surface: #232638;
+  --color-surface-soft: #292c40;
+  --color-canvas: #171a27;
+  --color-border: #3a3e55;
+  --color-border-strong: #424760;
+  --color-danger: #ff8292;
+  --color-success: #79c99a;
+  --color-warning: #dfbe75;
+  --color-event-morning: #30435c;
+  --color-event-evening: #563c4b;
+  --color-event-special: #403958;
+  --color-event-other: #2c4940;
+  --color-event-personal: #51472f;
+  --color-event-label: #f0f1fb;
+
+  --cafe-background: #171a27;
+  --cafe-surface: #232638;
+  --cafe-surface-soft: #292c40;
+  --cafe-border: #3a3e55;
+  --cafe-hover: #30344c;
+  --cafe-text: #f0f1fb;
+  --cafe-text-secondary: #aab1d7;
+  --cafe-primary: #303550;
+  --cafe-primary-dark: #b2baff;
+  --cafe-primary-hover: #c1c7ff;
+  --cafe-shadow: rgba(0, 0, 0, 0.24);
+
+  --text-color: var(--color-ink);
+  --bg-color: var(--color-canvas);
+  --border-color: var(--color-border);
+  --shadow-color: rgba(0, 0, 0, 0.28);
+  --modal-overlay-color: rgba(5, 7, 15, 0.72);
+}
+
 html,
 body {
   padding: 0;
   margin: 0;
   font-family: "Pretendard", -apple-system, BlinkMacSystemFont, sans-serif;
   background-color: var(--bg-color);
+}
+
+html[data-theme="dark"] body {
+  color: var(--color-ink);
+  background-color: var(--color-canvas);
+}
+
+html[data-theme="dark"] :is(.ant-picker-dropdown, .ant-select-dropdown, .ant-popover-inner, .ant-dropdown-menu, .ant-modal-content, .ant-drawer-content) {
+  border-color: var(--color-border-strong);
+  color: var(--color-ink);
+  background-color: var(--color-surface);
+}
+
+html[data-theme="dark"] .MuiPopover-paper {
+  border: 1px solid var(--color-border);
+  color: var(--color-ink);
+  background-color: var(--color-surface);
+}
+
+html[data-theme="dark"] :is(.ant-picker-panel, .ant-picker-header, .ant-picker-cell-inner, .ant-select-item, .ant-dropdown-menu-item) {
+  color: var(--color-ink-soft);
+  background-color: transparent;
+}
+
+html[data-theme="dark"] :is(.ant-picker-header, .ant-picker-cell, .ant-select-item, .ant-dropdown-menu-item):hover {
+  background-color: var(--color-brand-soft);
+}
+
+.themeToggle {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  z-index: 1000;
+  display: grid;
+  width: 46px;
+  height: 46px;
+  place-items: center;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 50%;
+  color: var(--color-ink);
+  background: var(--color-surface);
+  box-shadow: 0 8px 24px rgba(22, 27, 54, 0.18);
+  font-size: 21px;
+  cursor: pointer;
+  transition:
+    transform 0.18s ease,
+    background-color 0.18s ease,
+    border-color 0.18s ease;
+}
+
+.themeToggle:hover {
+  transform: translateY(-2px);
+  border-color: var(--color-brand);
+}
+
+.themeToggleDarkIcon {
+  display: none;
+}
+
+html[data-theme="dark"] .themeToggleLightIcon {
+  display: none;
+}
+
+html[data-theme="dark"] .themeToggleDarkIcon {
+  display: inline;
+}
+
+@media (max-width: 640px) {
+  .themeToggle {
+    right: 12px;
+    bottom: 12px;
+    width: 42px;
+    height: 42px;
+  }
 }
 
 button,

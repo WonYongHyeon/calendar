@@ -128,3 +128,31 @@
     padding: 17px;
   }
 }
+
+:global(html[data-theme="dark"]) .container {
+  background: #1d1b29;
+}
+
+:global(html[data-theme="dark"]) .card {
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
+
+:global(html[data-theme="dark"]) .info,
+:global(html[data-theme="dark"]) .notice {
+  background: var(--color-surface-soft);
+}
+
+:global(html[data-theme="dark"]) .description,
+:global(html[data-theme="dark"]) .item span,
+:global(html[data-theme="dark"]) .notice li {
+  color: var(--color-text-secondary);
+}
+
+:global(html[data-theme="dark"]) .notice {
+  border-color: #574c35;
+}
+
+:global(html[data-theme="dark"]) .noticeTitle {
+  color: #e1c17d;
+}

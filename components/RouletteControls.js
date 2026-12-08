@@ -112,11 +112,9 @@ export default function RouletteControls({
             onClick={() =>
               setSettings({ allowDuplicateUser: !settings.allowDuplicateUser })
             }
-            className={styles.secondaryBtn}
-            style={{
-              background: settings.allowDuplicateUser ? "#e5f6ee" : "#f0effb",
-              color: settings.allowDuplicateUser ? "#31845e" : "#514e86",
-            }}
+            className={`${styles.secondaryBtn} ${
+              settings.allowDuplicateUser ? styles.duplicateVoteOn : styles.duplicateVoteOff
+            }`}
           >
             {settings.allowDuplicateUser ? "중복 투표: ON" : "중복 투표: OFF"}
           </button>

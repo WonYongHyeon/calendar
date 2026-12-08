@@ -172,3 +172,36 @@
     font-size: 23px;
   }
 }
+
+:global(html[data-theme="dark"]) .page {
+  background: linear-gradient(135deg, #1b2637 0%, var(--color-canvas) 52%, #2a2031 100%);
+}
+
+:global(html[data-theme="dark"]) .loginCard {
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
+
+:global(html[data-theme="dark"]) .header h1,
+:global(html[data-theme="dark"]) .inputGroup label {
+  color: var(--color-ink-soft);
+}
+
+:global(html[data-theme="dark"]) .header p,
+:global(html[data-theme="dark"]) .backLink {
+  color: var(--color-text-secondary);
+}
+
+:global(html[data-theme="dark"]) .inputGroup input {
+  border-color: var(--color-border-strong);
+  color: var(--color-ink);
+  background: var(--color-surface-soft);
+}
+
+:global(html[data-theme="dark"]) .inputGroup input::placeholder {
+  color: var(--color-text-subtle);
+}
+
+:global(html[data-theme="dark"]) .error {
+  background: #442a34;
+}
