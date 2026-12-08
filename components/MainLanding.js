@@ -53,6 +53,19 @@ function formatBroadcastTime(time) {
   return match ? `${Number(match[1])}:${match[2]}` : time;
 }
 
+function getScheduleEventColor(type) {
+  const colors = {
+    evening: "var(--color-event-evening)",
+    type1: "var(--color-event-morning)",
+    type2: "var(--color-event-evening)",
+    type3: "var(--color-event-special)",
+    type4: "var(--color-event-other)",
+    personal: "var(--color-event-personal)",
+    morning: "var(--color-event-morning)",
+  };
+  return colors[type] || colors.type1;
+}
+
 function getNextDateKey(dateKey) {
   const [year, month, day] = dateKey.split("-").map(Number);
   const nextDate = new Date(Date.UTC(year, month - 1, day + 1));
@@ -440,7 +453,7 @@ export default function MainLanding() {
     live.status !== "unavailable";
   const showTomorrowAlongside = planDecisionReady && showTomorrowPlan;
 
-  function renderPlanContent(schedule, dayLabel) {
+  function renderPlanContent(schedule, dayLabel, showTimeline = true) {
     if (scheduleLoading) {
       return (
         <p className={styles.scheduleMessage}>
@@ -492,18 +505,22 @@ export default function MainLanding() {
 
         {Array.isArray(schedule.events) && schedule.events.length > 0 && (
           <div className={styles.scheduleEventsBlock}>
-            <h3>오늘 할 일</h3>
+            <h3>{dayLabel} 할 일</h3>
             <ul>
               {schedule.events.map((event, index) => (
-                <li key={`${event.text}-${index}`}>{event.text}</li>
+                <li
+                  key={`${event.text}-${index}`}
+                  style={{ "--event-dot-color": getScheduleEventColor(event.scheduleType) }}
+                >
+                  <span>{event.text}</span>
+                  {event.memo?.trim() && <small>{event.memo}</small>}
+                </li>
               ))}
             </ul>
           </div>
         )}
 
-        {schedule.memo && <p className={styles.scheduleMemo}>{schedule.memo}</p>}
-
-        {broadcastTitleHistory.length > 0 && (
+        {showTimeline && broadcastTitleHistory.length > 0 && (
           <section
             className={styles.broadcastTitleHistory}
             aria-label="최근 방송 타임라인"
@@ -517,7 +534,7 @@ export default function MainLanding() {
                   const isCategoryEvent = entry.event_type === "category";
                   const isEndEvent = entry.event_type === "live_end";
                   const title = isCategoryEvent || isEndEvent ? "" : entry.live_title || "";
-                  const category = entry.live_category || "";
+                  const category = isEndEvent ? "" : entry.live_category || "";
                   const label =
                     entry.event_type === "live_start"
                       ? "방송 시작"
@@ -588,8 +605,7 @@ export default function MainLanding() {
           </section>
         )}
         {!schedule.broadcastTimes?.length &&
-          !schedule.events?.length &&
-          !schedule.memo && (
+          !schedule.events?.length && (
             <p className={styles.scheduleMessage}>
               {dayLabel} 등록된 방송 일정이 없어요.
             </p>
@@ -876,7 +892,11 @@ export default function MainLanding() {
                         <div
                           className={`${styles.todayScheduleBody} ${styles.scheduleState}`}
                         >
-                          {renderPlanContent(plan.schedule, plan.label)}
+                          {renderPlanContent(
+                            plan.schedule,
+                            plan.label,
+                            plan.date === "today",
+                          )}
                         </div>
                       </section>
                     ))}

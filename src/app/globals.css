@@ -188,6 +188,10 @@ select {
   font: inherit;
 }
 
+.swal2-container {
+  z-index: 1400 !important;
+}
+
 :focus-visible {
   outline: 3px solid rgba(104, 117, 196, 0.48);
   outline-offset: 3px;

@@ -11,7 +11,13 @@ const EVENT_COLORS = {
   personal: "var(--color-event-personal)",
 };
 
-export default function ScheduleReadOnlyModal({ dateStr, data, onClose }) {
+export default function ScheduleReadOnlyModal({
+  dateStr,
+  data,
+  onClose,
+  canEdit = false,
+  onRegister,
+}) {
   const [year, month, day] = dateStr.split("-").map(Number);
 
   const events = data?.events || [];
@@ -38,9 +44,31 @@ export default function ScheduleReadOnlyModal({ dateStr, data, onClose }) {
             {year}년 {month}월 {day}일
           </h3>
 
-          <button className={styles.closeBtn} onClick={onClose}>
-            &times;
-          </button>
+          <div className={styles.modalHeaderActions}>
+            {memo.trim() && (
+              <details className={styles.legacyMemoDetails}>
+                <summary className={styles.legacyMemoButton} aria-label="기존 날짜 메모 보기" title="기존 날짜 메모">
+                  📝
+                </summary>
+                <div className={styles.legacyMemoPopover}>
+                  <strong>기존 날짜 메모</strong>
+                  <p>{memo}</p>
+                </div>
+              </details>
+            )}
+            {canEdit && (
+              <button
+                className={styles.registerBtn}
+                onClick={onRegister}
+                type="button"
+              >
+                일정 등록
+              </button>
+            )}
+            <button className={styles.closeBtn} onClick={onClose}>
+              &times;
+            </button>
+          </div>
         </div>
 
         <div className={styles.modalBody}>
@@ -88,6 +116,7 @@ export default function ScheduleReadOnlyModal({ dateStr, data, onClose }) {
 
                 {events.length > 0 ? (
                   <ul
+                    className={styles.readOnlyEventList}
                     style={{
                       listStyle: "none",
                       padding: 0,
@@ -98,17 +127,23 @@ export default function ScheduleReadOnlyModal({ dateStr, data, onClose }) {
                       <li
                         key={event.id || index}
                         style={{
-                          padding: "12px",
-                          marginBottom: "8px",
-                          borderRadius: "8px",
-                          backgroundColor:
+                          padding: "4px 0",
+                          marginBottom: "4px",
+                          backgroundColor: "transparent",
+                          color: "var(--color-ink)",
+                          "--event-dot-color":
                             EVENT_COLORS[event.scheduleType] ||
                             EVENT_COLORS.type1,
-                          color: "#333",
                           overflowWrap: "anywhere",
                         }}
                       >
-                        {event.text}
+                        <div className={styles.readOnlyEventContent}>
+                          <strong>
+                            <span className={styles.eventColorDot} aria-hidden="true" />
+                            {event.text}
+                          </strong>
+                          {event.memo?.trim() && <p>{event.memo}</p>}
+                        </div>
                       </li>
                     ))}
                   </ul>
@@ -121,26 +156,6 @@ export default function ScheduleReadOnlyModal({ dateStr, data, onClose }) {
             </>
           )}
 
-          {/* 메모 및 휴방 사유 */}
-          {memo && (
-            <div className={styles.memoSection} style={{ marginTop: "20px" }}>
-              <h4>{isBreakDay ? "휴방 사유" : "메모"}</h4>
-
-              <div
-                style={{
-                  marginTop: "10px",
-                  padding: "12px",
-                  background: "#f8f9fa",
-                  borderRadius: "8px",
-                  whiteSpace: "pre-wrap",
-                  overflowWrap: "anywhere",
-                  color: "#333",
-                }}
-              >
-                {memo}
-              </div>
-            </div>
-          )}
         </div>
 
         {/* 닫기 */}

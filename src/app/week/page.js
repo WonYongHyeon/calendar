@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import "../../../components/week.css";
+import ScheduleReadOnlyModal from "../../../components/ScheduleReadOnlyModal";
 
 /* ========================================
    기본 설정
@@ -163,6 +164,7 @@ function formatSchedule(data) {
     ...events.map((event) => ({
       type: event.scheduleType || "",
       title: event.text || "",
+      memo: event.memo || "",
     })),
   ];
 }
@@ -187,6 +189,7 @@ function ScheduleEvent({ event }) {
       )}
 
       {event.title && <span className="event-title">{event.title}</span>}
+      {event.memo && <span className="event-memo">{event.memo}</span>}
     </div>
   );
 }
@@ -200,10 +203,13 @@ function WeeklySchedule() {
   const [todayKey, setTodayKey] = useState("");
 
   const [schedule, setSchedule] = useState({});
+  const [scheduleRecords, setScheduleRecords] = useState({});
+  const [visibleEventCounts, setVisibleEventCounts] = useState({});
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
 
   const [selectedDay, setSelectedDay] = useState(null);
+  const weekGridRef = useRef(null);
 
   // 오늘 날짜 초기화
   useEffect(() => {
@@ -240,6 +246,7 @@ function WeeklySchedule() {
       setLoading(true);
       setError(false);
       setSchedule({});
+      setScheduleRecords({});
 
       try {
         const weekDates = getWeekDates(weekStart);
@@ -277,6 +284,7 @@ function WeeklySchedule() {
 
         // 월별 데이터 합치기
         const scheduleData = Object.assign({}, ...responses);
+        setScheduleRecords(scheduleData);
 
         // 주간 데이터 구성
         const formattedSchedule = {};
@@ -305,6 +313,98 @@ function WeeklySchedule() {
     return () => controller.abort();
   }, [weekStart]);
 
+  // 실제 메모 줄 수와 날짜 칸 높이를 기준으로 표시할 일정 수를 계산한다.
+  useLayoutEffect(() => {
+    if (loading || !weekGridRef.current) return;
+
+    let frame = 0;
+    let secondFrame = 0;
+
+    const calculateVisibleCounts = () => {
+      const grid = weekGridRef.current;
+      if (!grid) return;
+
+      const counts = {};
+      grid.querySelectorAll(".schedule-day[data-date]").forEach((day) => {
+        const dateKey = day.dataset.date;
+        const totalCount = Number(day.dataset.scheduleCount || 0);
+        if (!dateKey || totalCount === 0) return;
+
+        const dayContent = day.querySelector(".day-content");
+        if (!dayContent) return;
+
+        const rows = Array.from(
+          dayContent.querySelectorAll(":scope > .schedule-event:not(.time-only)"),
+        );
+        const maxCount = Math.min(totalCount, MAX_VISIBLE_EVENTS, rows.length);
+        const dayRect = day.getBoundingClientRect();
+        const contentStyle = window.getComputedStyle(dayContent);
+        const contentBottom =
+          dayRect.bottom - (parseFloat(contentStyle.paddingBottom) || 0);
+
+        let badge = day.querySelector(":scope > .schedule-more");
+        let temporaryBadge = false;
+        if (!badge) {
+          badge = document.createElement("div");
+          badge.className = "schedule-more";
+          badge.textContent = "+더보기";
+          badge.style.visibility = "hidden";
+          day.appendChild(badge);
+          temporaryBadge = true;
+        }
+        const badgeTop = badge.getBoundingClientRect().top;
+        if (temporaryBadge) badge.remove();
+
+        let count = 0;
+        for (let candidate = maxCount; candidate >= 0; candidate -= 1) {
+          const hasHiddenEvents = candidate < totalCount;
+          const limit = hasHiddenEvents ? badgeTop - 4 : contentBottom;
+          const fits =
+            candidate === 0 ||
+            rows[candidate - 1].getBoundingClientRect().bottom <= limit;
+          if (fits) {
+            count = candidate;
+            break;
+          }
+        }
+        counts[dateKey] = count;
+      });
+
+      setVisibleEventCounts((previous) => {
+        const keys = Object.keys(counts);
+        if (
+          keys.length === Object.keys(previous).length &&
+          keys.every((key) => previous[key] === counts[key])
+        ) {
+          return previous;
+        }
+        return counts;
+      });
+    };
+
+    // 우선 최대 미리보기 개수로 렌더링한 뒤 행 높이를 측정한다.
+    setVisibleEventCounts({});
+    frame = requestAnimationFrame(() => {
+      secondFrame = requestAnimationFrame(calculateVisibleCounts);
+    });
+
+    const handleResize = () => {
+      setVisibleEventCounts({});
+      cancelAnimationFrame(frame);
+      cancelAnimationFrame(secondFrame);
+      frame = requestAnimationFrame(() => {
+        secondFrame = requestAnimationFrame(calculateVisibleCounts);
+      });
+    };
+    window.addEventListener("resize", handleResize);
+
+    return () => {
+      cancelAnimationFrame(frame);
+      cancelAnimationFrame(secondFrame);
+      window.removeEventListener("resize", handleResize);
+    };
+  }, [loading, schedule, weekStart]);
+
   // 주 이동
   function moveWeek(amount) {
     setSelectedDay(null);
@@ -321,10 +421,10 @@ function WeeklySchedule() {
   }
 
   // 일정 모달 열기
-  function openDay(date, index) {
+  function openDay(date) {
     setSelectedDay({
       key: formatDate(date),
-      label: `${formatShort(date)} ${DAYS[index]}`,
+      label: `${date.getFullYear()}년 ${date.getMonth() + 1}월 ${date.getDate()}일`,
     });
   }
 
@@ -421,7 +521,7 @@ function WeeklySchedule() {
       {/* 주간 달력 */}
 
       <div className="schedule-scroll">
-        <div className="schedule-grid">
+        <div className="schedule-grid" ref={weekGridRef}>
           {weekDates.map((date, index) => {
             const dateKey = formatDate(date);
             const events = schedule[dateKey] || [];
@@ -440,11 +540,13 @@ function WeeklySchedule() {
             );
 
             // 표시할 일정
-            const visibleEvents = scheduleEvents.slice(0, MAX_VISIBLE_EVENTS);
+            const visibleCount =
+              visibleEventCounts[dateKey] ?? MAX_VISIBLE_EVENTS;
+            const visibleEvents = scheduleEvents.slice(0, visibleCount);
 
             const hiddenCount = Math.max(
               0,
-              scheduleEvents.length - MAX_VISIBLE_EVENTS,
+              scheduleEvents.length - visibleCount,
             );
 
             return (
@@ -453,14 +555,16 @@ function WeeklySchedule() {
                 className={`schedule-day ${
                   isToday ? "is-today" : ""
                 } ${isBreakDay ? "is-break-day" : ""}`}
+                data-date={dateKey}
+                data-schedule-count={scheduleEvents.length}
                 role="button"
                 tabIndex={0}
                 aria-label={`${formatShort(date)} ${DAYS[index]} 전체 일정 보기`}
-                onClick={() => openDay(date, index)}
+                onClick={() => openDay(date)}
                 onKeyDown={(event) => {
                   if (event.key === "Enter" || event.key === " ") {
                     event.preventDefault();
-                    openDay(date, index);
+                    openDay(date);
                   }
                 }}
               >
@@ -489,9 +593,13 @@ function WeeklySchedule() {
                     <>
                       {/* 방송 시간 */}
 
-                      {timeEvents.map((event, index) => (
-                        <ScheduleEvent key={`time-${index}`} event={event} />
-                      ))}
+                      {timeEvents.length > 0 ? (
+                        timeEvents.map((event, index) => (
+                          <ScheduleEvent key={`time-${index}`} event={event} />
+                        ))
+                      ) : scheduleEvents.length > 0 ? (
+                        <div className="schedule-time-placeholder" aria-hidden="true" />
+                      ) : null}
 
                       {/* 일반 일정 */}
 
@@ -521,7 +629,7 @@ function WeeklySchedule() {
 
       {/* 전체 일정 모달 */}
 
-      {selectedDay && (
+      {selectedDay && (loading || error) && (
         <div
           className="schedule-modal-overlay"
           onClick={() => setSelectedDay(null)}
@@ -534,32 +642,28 @@ function WeeklySchedule() {
             onClick={(event) => event.stopPropagation()}
           >
             <div className="schedule-modal-header">
-              <h3>📅 {selectedDay.label}</h3>
-
-              <button
-                type="button"
-                onClick={() => setSelectedDay(null)}
-                aria-label="닫기"
-              >
-                ✕
-              </button>
+              <h3>{selectedDay.label}</h3>
+              <button type="button" onClick={() => setSelectedDay(null)} aria-label="닫기">✕</button>
             </div>
-
             <div className="schedule-modal-body">
               {loading ? (
                 <p className="empty-text">일정을 불러오는 중...</p>
-              ) : error ? (
-                <p className="empty-text">일정을 불러오지 못했습니다.</p>
-              ) : (schedule[selectedDay.key] || []).length === 0 ? (
-                <p className="empty-text">등록된 일정이 없습니다.</p>
-              ) : (
-                (schedule[selectedDay.key] || []).map((event, index) => (
-                  <ScheduleEvent key={index} event={event} />
-                ))
-              )}
+              ) : <p className="empty-text">일정을 불러오지 못했습니다.</p>}
+            </div>
+            <div className="schedule-modal-footer">
+              <button type="button" onClick={() => setSelectedDay(null)}>
+                닫기
+              </button>
             </div>
           </div>
         </div>
+      )}
+      {selectedDay && !loading && !error && (
+        <ScheduleReadOnlyModal
+          dateStr={selectedDay.key}
+          data={scheduleRecords[selectedDay.key]}
+          onClose={() => setSelectedDay(null)}
+        />
       )}
     </section>
   );

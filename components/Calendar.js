@@ -98,6 +98,7 @@ const Calendar = ({ isAdmin = false, fitViewport = false }) => {
   const [scheduleData, setScheduleData] = useState({});
   const [isLoading, setIsLoading] = useState(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isScheduleEditorOpen, setIsScheduleEditorOpen] = useState(false);
   const [selectedDate, setSelectedDate] = useState(null);
   const [toastMessage, setToastMessage] = useState("");
   const [isSearchModalOpen, setIsSearchModal] = useState(false);
@@ -355,7 +356,24 @@ const Calendar = ({ isAdmin = false, fitViewport = false }) => {
           const sampleEvent = document.createElement("li");
 
           sampleEvent.className = styles.eventItemMorning;
-          sampleEvent.textContent = "높이 측정";
+          const sampleEventRow = document.createElement("div");
+          sampleEventRow.className = styles.eventCellTitleRow;
+          const sampleDot = document.createElement("span");
+          sampleDot.className = styles.eventColorDot;
+          const sampleLabel = document.createElement("span");
+          sampleLabel.className = styles.eventLabel;
+          sampleLabel.textContent = "높이 측정";
+          sampleEventRow.append(sampleDot, sampleLabel);
+          sampleEvent.appendChild(sampleEventRow);
+          if (
+            scheduleData[dateStr]?.events?.some((event) => event.memo?.trim())
+          ) {
+            const sampleMemo = document.createElement("small");
+            sampleMemo.className = styles.eventMemo;
+            // 미리보기 메모는 최대 3줄이므로 그 높이를 기준으로 공간을 예약
+            sampleMemo.textContent = "메모\n메모\n메모";
+            sampleEvent.appendChild(sampleMemo);
+          }
           sampleEvent.style.visibility = "hidden";
 
           eventList.appendChild(sampleEvent);
@@ -464,11 +482,13 @@ const Calendar = ({ isAdmin = false, fitViewport = false }) => {
 
   const handleDateClick = (dateStr) => {
     setSelectedDate(dateStr);
+    setIsScheduleEditorOpen(false);
     setIsModalOpen(true);
     setHighlightedDate(null);
   };
 
   const handleCloseModal = () => {
+    setIsScheduleEditorOpen(false);
     setIsModalOpen(false);
     setSelectedDate(null);
   };
@@ -611,7 +631,7 @@ const Calendar = ({ isAdmin = false, fitViewport = false }) => {
 
     setScheduleData(optimisticData);
     if (shouldCloseModal) {
-      handleCloseModal();
+      setIsScheduleEditorOpen(false);
     }
 
     try {
@@ -730,7 +750,7 @@ const Calendar = ({ isAdmin = false, fitViewport = false }) => {
         data-date={dateStr}
         className={`${styles.dateCell} ${isToday ? styles.today : ""} ${
           isBreakDay ? styles.breakDay : ""
-        } ${isHighlighted ? styles.highlightedCell : ""}`}
+        } ${remainingEventsCount > 0 ? styles.hasMore : ""} ${isHighlighted ? styles.highlightedCell : ""}`}
         onClick={() => handleDateClick(dateStr)}
       >
         <div className={styles.dateHeader}>
@@ -781,16 +801,24 @@ const Calendar = ({ isAdmin = false, fitViewport = false }) => {
                   eventClass = styles.eventItemPersonal;
                 }
 
+                if (type === "type3") eventClass = styles.eventItemType3;
+                if (type === "type4") eventClass = styles.eventItemType4;
+
                 return (
                   <li
                     key={evt.id || idx}
                     className={eventClass}
                     style={{
-                      backgroundColor: eventColor,
-                      color: "var(--color-event-label)",
+                      "--event-dot-color": eventColor,
                     }}
                   >
-                    {evt.text}
+                    <span className={styles.eventCellTitleRow}>
+                      <span className={styles.eventColorDot} aria-hidden="true" />
+                      <span className={styles.eventLabel}>{evt.text}</span>
+                    </span>
+                    {evt.memo?.trim() && (
+                      <small className={styles.eventMemo}>{evt.memo}</small>
+                    )}
                   </li>
                 );
               })}
@@ -1028,7 +1056,7 @@ const Calendar = ({ isAdmin = false, fitViewport = false }) => {
       )}
 
       {isModalOpen &&
-        (isAdmin ? (
+        (isScheduleEditorOpen ? (
           <ScheduleModal
             dateStr={selectedDate}
             data={
@@ -1041,7 +1069,7 @@ const Calendar = ({ isAdmin = false, fitViewport = false }) => {
                 broadcastTimes: [],
               }
             }
-            onClose={handleCloseModal}
+            onClose={() => setIsScheduleEditorOpen(false)}
             onSave={handleSaveSchedule}
           />
         ) : (
@@ -1057,6 +1085,8 @@ const Calendar = ({ isAdmin = false, fitViewport = false }) => {
               }
             }
             onClose={handleCloseModal}
+            canEdit={isAdmin}
+            onRegister={() => setIsScheduleEditorOpen(true)}
           />
         ))}
 

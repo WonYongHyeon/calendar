@@ -49,6 +49,9 @@ const getEventItemClassName = (event) => {
     return styles.eventModalItemPersonal;
   }
 
+  if (type === "type3") return styles.eventModalItemType3;
+  if (type === "type4") return styles.eventModalItemType4;
+
   return styles.eventModalItemMorning;
 };
 
@@ -69,7 +72,8 @@ const getEventColor = (event) => {
   return EVENT_COLORS[event.scheduleType] || EVENT_COLORS.type1;
 };
 
-const SortableItem = ({ event, handleDeleteEvent }) => {
+const SortableItem = ({ event, handleDeleteEvent, handleMemoChange }) => {
+  const memoInputRef = useRef(null);
   const {
     attributes,
     listeners,
@@ -79,15 +83,20 @@ const SortableItem = ({ event, handleDeleteEvent }) => {
     isDragging,
   } = useSortable({ id: event.id });
 
+  useEffect(() => {
+    const textarea = memoInputRef.current;
+    if (!textarea) return;
+    textarea.style.height = "auto";
+    textarea.style.height = `${textarea.scrollHeight}px`;
+  }, [event.memo]);
+
   const style = {
     transform: CSS.Transform.toString(transform),
     transition,
     cursor: "grab",
     opacity: isDragging ? 0 : 1,
 
-    // 일정 종류에 따른 색상
-    backgroundColor: getEventColor(event),
-    color: "#333",
+    "--event-dot-color": getEventColor(event),
   };
 
   return (
@@ -99,13 +108,31 @@ const SortableItem = ({ event, handleDeleteEvent }) => {
       className={getEventItemClassName(event)}
       data-is-dragging={isDragging}
     >
-      {event.text}
-      <button
-        className={styles.deleteEventBtn}
-        onClick={() => handleDeleteEvent(event.id)}
-      >
-        X
-      </button>
+      <div className={styles.eventModalItemHeader}>
+        <span className={styles.eventModalItemText}>
+          <span className={styles.eventColorDot} aria-hidden="true" />
+          {event.text}
+        </span>
+        <button
+          type="button"
+          className={styles.deleteEventBtn}
+          onClick={() => handleDeleteEvent(event.id)}
+          onPointerDown={(e) => e.stopPropagation()}
+        >
+          X
+        </button>
+      </div>
+      <textarea
+        ref={memoInputRef}
+        className={styles.eventMemoInput}
+        aria-label={`${event.text} 메모`}
+        placeholder="이 일정의 메모를 입력하세요"
+        value={event.memo || ""}
+        rows={2}
+        onChange={(e) => handleMemoChange(event.id, e.target.value)}
+        onPointerDown={(e) => e.stopPropagation()}
+        onKeyDown={(e) => e.stopPropagation()}
+      />
     </li>
   );
 };
@@ -159,7 +186,7 @@ const ScheduleModal = ({ dateStr, data, onClose, onSave }) => {
   const [memo, setMemo] = useState("");
   const [newEvent, setNewEvent] = useState("");
   const [eventType, setEventType] = useState("type1");
-  const [isMemoEditing, setIsMemoEditing] = useState(false);
+  const [activeEditor, setActiveEditor] = useState(null);
   const [activeId, setActiveId] = useState(null);
 
   const [broadcastTimes, setBroadcastTimes] = useState([]);
@@ -229,6 +256,7 @@ const ScheduleModal = ({ dateStr, data, onClose, onSave }) => {
           event.scheduleType || (event.isImportant ? "evening" : "morning"),
       }));
       setEvents(eventsWithId);
+      setActiveEditor(null);
       setMemo(data.memo || "");
       const times = Array.isArray(data.broadcastTimes)
         ? data.broadcastTimes
@@ -254,6 +282,7 @@ const ScheduleModal = ({ dateStr, data, onClose, onSave }) => {
       setEventPage(1);
     } else {
       setEvents([]);
+      setActiveEditor(null);
       setMemo("");
       setBroadcastTimes([]);
       setNewBroadcastTime("");
@@ -270,6 +299,20 @@ const ScheduleModal = ({ dateStr, data, onClose, onSave }) => {
       setEventPage(1);
     }
   }, [data]);
+
+  useEffect(() => {
+    if (!activeEditor) return undefined;
+
+    const handleEditorEscape = (event) => {
+      if (event.key === "Escape") {
+        event.stopImmediatePropagation();
+        setActiveEditor(null);
+      }
+    };
+
+    window.addEventListener("keydown", handleEditorEscape, true);
+    return () => window.removeEventListener("keydown", handleEditorEscape, true);
+  }, [activeEditor]);
 
   // onBreakDayChange 함수를 onSave로 대체
   const handleBreakDayToggle = (e) => {
@@ -374,6 +417,7 @@ const ScheduleModal = ({ dateStr, data, onClose, onSave }) => {
           id: `event-${Date.now()}`,
           text: newEvent.trim(),
           scheduleType: eventType,
+          memo: "",
         };
         const updatedEvents = [...events, newEventItem];
         setEvents(updatedEvents);
@@ -391,6 +435,14 @@ const ScheduleModal = ({ dateStr, data, onClose, onSave }) => {
     if (eventPage > newTotalPages) {
       setEventPage(Math.max(1, newTotalPages));
     }
+  };
+
+  const handleEventMemoChange = (id, nextMemo) => {
+    setEvents((current) =>
+      current.map((event) =>
+        event.id === id ? { ...event, memo: nextMemo } : event,
+      ),
+    );
   };
 
   const handleDragStart = (event) => {
@@ -462,6 +514,7 @@ const ScheduleModal = ({ dateStr, data, onClose, onSave }) => {
           text: newEvent.trim(),
           scheduleType: eventType,
           id: `event-${Date.now()}`,
+          memo: "",
         },
       ];
     }
@@ -509,13 +562,14 @@ const ScheduleModal = ({ dateStr, data, onClose, onSave }) => {
         text: newEvent.trim(),
         scheduleType: eventType,
         id: "temp-new-event",
+        memo: "",
       });
     }
     const currentEventTexts = currentEvents.map((e) =>
-      JSON.stringify({ text: e.text, scheduleType: e.scheduleType }),
+      JSON.stringify({ text: e.text, scheduleType: e.scheduleType, memo: e.memo || "" }),
     );
     const originalEventTexts = originalData.events.map((e) =>
-      JSON.stringify({ text: e.text, scheduleType: e.scheduleType }),
+      JSON.stringify({ text: e.text, scheduleType: e.scheduleType, memo: e.memo || "" }),
     );
 
     if (currentEventTexts.length !== originalEventTexts.length) {
@@ -569,166 +623,234 @@ const ScheduleModal = ({ dateStr, data, onClose, onSave }) => {
               <span className={styles.slider}></span>
             </label>
           </div>
-          <button className={styles.closeBtn} onClick={onClose}>
-            &times;
-          </button>
+          <div className={styles.modalHeaderActions}>
+            {memo.trim() && (
+              <details className={styles.legacyMemoDetails}>
+                <summary className={styles.legacyMemoButton} aria-label="기존 날짜 메모 보기" title="기존 날짜 메모">
+                  📝
+                </summary>
+                <div className={styles.legacyMemoPopover}>
+                  <strong>기존 날짜 메모</strong>
+                  <p>{memo}</p>
+                </div>
+              </details>
+            )}
+            <button className={styles.closeBtn} onClick={onClose}>
+              &times;
+            </button>
+          </div>
         </div>
         <div className={styles.modalBody}>
           {!isBreakDay && (
             <>
-              <div className={styles.eventTimeSection}>
-                <h4>방송 시간 설정</h4>
-
-                {/* 시간 입력 */}
-                <div className={styles.addEventRow}>
-                  <input
-                    type="text"
-                    className={styles.eventInput}
-                    placeholder="예: 20:00"
-                    value={newBroadcastTime}
-                    onChange={(e) => setNewBroadcastTime(e.target.value)}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter") {
-                        e.preventDefault();
-                        handleAddBroadcastTime();
-                      }
-                    }}
-                  />
-
-                  <button
-                    type="button"
-                    className={styles.addEventBtn}
-                    onClick={handleAddBroadcastTime}
-                  >
-                    + 추가
-                  </button>
-                </div>
-
-                {/* 등록된 방송 시간 */}
-                {broadcastTimes.length > 0 && (
-                  <div className={styles.broadcastTimeList}>
-                    {broadcastTimes.map((time, index) => (
-                      <div
-                        key={`${time}-${index}`}
-                        className={styles.broadcastTimeChip}
-                      >
-                        <span>{time}</span>
-
-                        <button
-                          type="button"
-                          className={styles.broadcastTimeRemove}
-                          onClick={() => handleDeleteBroadcastTime(index)}
-                          aria-label={`${time} 삭제`}
-                        >
-                          ×
-                        </button>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-              {/* 일정 색상 선택 */}
-              <div className={styles.eventTitleRow}>
-                <h4>🗓️ 일정 추가</h4>
-
-                <div className={styles.eventTypeGroup}>
-                  {eventTypeOptions.map((option) => {
-                    const isSelected = eventType === option.value;
-
-                    return (
-                      <button
-                        key={option.value}
-                        type="button"
-                        className={`${styles.eventTypeBtn} ${
-                          isSelected ? styles.activeTypeBtn : ""
-                        }`}
-                        style={{
-                          backgroundColor: option.color,
-                          color: "#333",
-                          border: isSelected
-                            ? "2px solid #555"
-                            : "2px solid transparent",
-                        }}
-                        onClick={() => setEventType(option.value)}
-                      >
-                        {option.label}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-              <div className={styles.addEventRow}>
-                <input
-                  type="text"
-                  className={styles.eventInput}
-                  placeholder="일정을 입력하세요"
-                  value={newEvent}
-                  onChange={(e) => setNewEvent(e.target.value)}
-                  onKeyUp={handleAddEvent}
-                />
-                <button className={styles.addEventBtn} onClick={handleAddEvent}>
-                  등록
+              <div className={styles.editorLaunchers}>
+                <button type="button" className={styles.editorLauncher} onClick={() => setActiveEditor("times")}>
+                  <strong>방송 시간 등록</strong>
+                  <span>{broadcastTimes.length ? `${broadcastTimes.length}개 등록됨` : "등록된 방송 시간이 없어요"}</span>
+                </button>
+                <button type="button" className={styles.editorLauncher} onClick={() => setActiveEditor("events")}>
+                  <strong>일정 등록</strong>
+                  <span>{events.length ? `${events.length}개 등록됨` : "등록된 일정이 없어요"}</span>
                 </button>
               </div>
-              <DndContext
-                sensors={sensors}
-                collisionDetection={closestCenter}
-                onDragStart={handleDragStart}
-                onDragEnd={handleDragEnd}
-                onDragOver={handleDragOver}
-              >
-                <SortableContext
-                  items={paginatedEvents.map((e) => e.id)}
-                  strategy={verticalListSortingStrategy}
-                >
-                  <ul className={styles.eventListModal}>
-                    {paginatedEvents.map((event) => (
-                      <SortableItem
-                        key={event.id}
-                        event={event}
-                        handleDeleteEvent={handleDeleteEvent}
-                      />
-                    ))}
-                  </ul>
-                </SortableContext>
-                {totalEventPages > 1 && (
-                  <div className={styles.paginationControls}>
-                    <DroppablePrevButton
-                      onClick={() =>
-                        setEventPage((prev) => Math.max(prev - 1, 1))
-                      }
-                      disabled={eventPage === 1}
-                    />
-                    <span>{`${eventPage} / ${totalEventPages}`}</span>
-                    <DroppableNextButton
-                      onClick={() =>
-                        setEventPage((prev) =>
-                          Math.min(prev + 1, totalEventPages),
-                        )
-                      }
-                      disabled={eventPage === totalEventPages}
-                    />
-                  </div>
-                )}
-                {/* z-index를 높여 모달 위에 표시되도록 수정 */}
-                {createPortal(
-                  <DragOverlay zIndex={9999}>
-                    {activeEvent ? (
-                      <li
-                        className={getEventItemClassName(activeEvent)}
-                        style={{
-                          cursor: "grabbing",
-                          backgroundColor: getEventColor(activeEvent),
-                          color: "#333",
-                        }}
+
+              {activeEditor === "times" && createPortal(
+                <div className={styles.subEditorOverlay} onClick={(e) => { e.stopPropagation(); if (e.target === e.currentTarget) setActiveEditor(null); }}>
+                  <section className={`${styles.subEditorModal} ${styles.editModal}`} role="dialog" aria-modal="true" aria-labelledby="broadcast-times-editor-title" onClick={(e) => e.stopPropagation()}>
+                    <header className={styles.subEditorHeader}>
+                      <h3 id="broadcast-times-editor-title">방송 시간 등록</h3>
+                      <button type="button" onClick={() => setActiveEditor(null)} aria-label="창 닫기">×</button>
+                    </header>
+                    <div className={styles.subEditorBody}>
+                      <div className={styles.eventTimeSection}>
+                        <h4>방송 시간 설정</h4>
+
+                        {/* 시간 입력 */}
+                        <div className={styles.addEventRow}>
+                          <input
+                            type="text"
+                            className={styles.eventInput}
+                            placeholder="예: 20:00"
+                            value={newBroadcastTime}
+                            onChange={(e) => setNewBroadcastTime(e.target.value)}
+                            onKeyDown={(e) => {
+                              if (e.key === "Enter") {
+                                e.preventDefault();
+                                handleAddBroadcastTime();
+                              }
+                            }}
+                          />
+
+                          <button
+                            type="button"
+                            className={styles.addEventBtn}
+                            onClick={handleAddBroadcastTime}
+                          >
+                            + 추가
+                          </button>
+                        </div>
+
+                        {/* 등록된 방송 시간 */}
+                        {broadcastTimes.length > 0 && (
+                          <div className={styles.broadcastTimeList}>
+                            {broadcastTimes.map((time, index) => (
+                              <div
+                                key={`${time}-${index}`}
+                                className={styles.broadcastTimeChip}
+                              >
+                                <span>{time}</span>
+
+                                <button
+                                  type="button"
+                                  className={styles.broadcastTimeRemove}
+                                  onClick={() => handleDeleteBroadcastTime(index)}
+                                  aria-label={`${time} 삭제`}
+                                >
+                                  ×
+                                </button>
+                              </div>
+                            ))}
+                          </div>
+                        )}
+                        {broadcastTimes.length === 0 && (
+                          <p className={styles.editorEmptyState}>
+                            등록된 방송 시간이 없어요.
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                    <footer className={styles.subEditorFooter}>
+                      <button type="button" className={styles.saveBtn} onClick={() => setActiveEditor(null)}>완료</button>
+                    </footer>
+                  </section>
+                </div>,
+                document.body,
+              )}
+
+              {activeEditor === "events" && createPortal(
+                <div className={styles.subEditorOverlay} onClick={(e) => { e.stopPropagation(); if (e.target === e.currentTarget) setActiveEditor(null); }}>
+                  <section className={`${styles.subEditorModal} ${styles.editModal}`} role="dialog" aria-modal="true" aria-labelledby="schedule-events-editor-title" onClick={(e) => e.stopPropagation()}>
+                    <header className={styles.subEditorHeader}>
+                      <h3 id="schedule-events-editor-title">일정 등록</h3>
+                      <button type="button" onClick={() => setActiveEditor(null)} aria-label="창 닫기">×</button>
+                    </header>
+                    <div className={styles.subEditorBody}>
+                      {/* 일정 색상 선택 */}
+                      <div className={styles.eventTitleRow}>
+                        <h4>🗓️ 일정 추가</h4>
+
+                        <div className={styles.eventTypeGroup}>
+                          {eventTypeOptions.map((option) => {
+                            const isSelected = eventType === option.value;
+
+                            return (
+                              <button
+                                key={option.value}
+                                type="button"
+                                className={`${styles.eventTypeBtn} ${
+                                  isSelected ? styles.activeTypeBtn : ""
+                                }`}
+                                style={{
+                                  backgroundColor: option.color,
+                                  color: "#333",
+                                  border: isSelected
+                                    ? "2px solid #555"
+                                    : "2px solid transparent",
+                                }}
+                                onClick={() => setEventType(option.value)}
+                              >
+                                {option.label}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                      <div className={styles.addEventRow}>
+                        <input
+                          type="text"
+                          className={styles.eventInput}
+                          placeholder="일정을 입력하세요"
+                          value={newEvent}
+                          onChange={(e) => setNewEvent(e.target.value)}
+                          onKeyUp={handleAddEvent}
+                        />
+                        <button className={styles.addEventBtn} onClick={handleAddEvent}>
+                          등록
+                        </button>
+                      </div>
+                      <DndContext
+                        sensors={sensors}
+                        collisionDetection={closestCenter}
+                        onDragStart={handleDragStart}
+                        onDragEnd={handleDragEnd}
+                        onDragOver={handleDragOver}
                       >
-                        {activeEvent.text}
-                      </li>
-                    ) : null}
-                  </DragOverlay>,
-                  document.body,
-                )}
-              </DndContext>
+                        <SortableContext
+                          items={paginatedEvents.map((e) => e.id)}
+                          strategy={verticalListSortingStrategy}
+                        >
+                          <ul className={styles.eventListModal}>
+                            {paginatedEvents.map((event) => (
+                              <SortableItem
+                                key={event.id}
+                                event={event}
+                                handleDeleteEvent={handleDeleteEvent}
+                                handleMemoChange={handleEventMemoChange}
+                              />
+                            ))}
+                          </ul>
+                          {events.length === 0 && (
+                            <p className={styles.editorEmptyState}>
+                              등록된 일정이 없어요.
+                            </p>
+                          )}
+                        </SortableContext>
+                        {totalEventPages > 1 && (
+                          <div className={styles.paginationControls}>
+                            <DroppablePrevButton
+                              onClick={() =>
+                                setEventPage((prev) => Math.max(prev - 1, 1))
+                              }
+                              disabled={eventPage === 1}
+                            />
+                            <span>{`${eventPage} / ${totalEventPages}`}</span>
+                            <DroppableNextButton
+                              onClick={() =>
+                                setEventPage((prev) =>
+                                  Math.min(prev + 1, totalEventPages),
+                                )
+                              }
+                              disabled={eventPage === totalEventPages}
+                            />
+                          </div>
+                        )}
+                        {/* z-index를 높여 모달 위에 표시되도록 수정 */}
+                        {createPortal(
+                          <DragOverlay zIndex={9999}>
+                            {activeEvent ? (
+                              <li
+                                className={getEventItemClassName(activeEvent)}
+                                style={{
+                                  cursor: "grabbing",
+                                  "--event-dot-color": getEventColor(activeEvent),
+                                }}
+                              >
+                                <span className={styles.eventColorDot} aria-hidden="true" />
+                                {activeEvent.text}
+                              </li>
+                            ) : null}
+                          </DragOverlay>,
+                          document.body,
+                        )}
+                      </DndContext>
+                    </div>
+                    <footer className={styles.subEditorFooter}>
+                      <button type="button" className={styles.saveBtn} onClick={() => setActiveEditor(null)}>완료</button>
+                    </footer>
+                  </section>
+                </div>,
+                document.body,
+              )}
             </>
           )}
 
@@ -780,29 +902,6 @@ const ScheduleModal = ({ dateStr, data, onClose, onSave }) => {
             </div>
           )}
 
-          <div className={styles.memoSection}>
-            <div className={styles.memoHeader}>
-              <h4>{isBreakDay ? "휴방 사유" : "메모"}</h4>
-              <button
-                className={styles.editMemoBtn}
-                onClick={() => setIsMemoEditing(!isMemoEditing)}
-              >
-                {isMemoEditing ? "저장" : "수정"}
-              </button>
-            </div>
-            <textarea
-              className={styles.memoInput}
-              placeholder={
-                isBreakDay ? "휴방 사유를 입력하세요." : "메모를 입력하세요."
-              }
-              value={memo}
-              onChange={(e) => setMemo(e.target.value)}
-              onFocus={(e) => {
-                e.nativeEvent.stopImmediatePropagation();
-              }}
-              readOnly={!isMemoEditing}
-            />
-          </div>
         </div>
         <div className={styles.modalFooter}>
           <button
