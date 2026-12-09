@@ -4432,9 +4432,9 @@
 
 .eventMemo {
   display: block;
-  max-width: calc(100% - 14px);
-  margin: 2px 0 0 14px;
-  padding-left: 6px;
+  max-width: calc(100% - 6px);
+  margin: 2px 0 0 6px;
+  padding-left: 12px;
   border-left: 2px solid var(--color-border-strong);
   color: var(--color-text-muted);
   font-size: 0.9em;
@@ -4465,4 +4465,83 @@
   padding: 3px 6px;
   border-radius: 6px;
   background: var(--color-surface);
+}
+
+.scheduleHistorySection {
+  margin-top: 20px;
+  padding: 16px;
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+  background: var(--color-brand-soft);
+}
+
+.scheduleHistorySection h4 {
+  margin: 0 0 12px;
+  color: var(--color-ink-soft);
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.scheduleHistorySection ol {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.scheduleHistorySection li {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+  color: var(--color-text-secondary);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.scheduleHistoryBadge {
+  flex: 0 0 auto;
+  padding: 3px 8px;
+  border-radius: var(--radius-pill);
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.scheduleHistoryStart {
+  color: #317f66;
+  background: #e3f3ec;
+}
+
+.scheduleHistoryEnd {
+  color: #a85869;
+  background: #f8e9ed;
+}
+
+.scheduleHistoryCategory,
+.scheduleHistoryChange {
+  color: var(--color-brand-strong);
+  background: #eceeff;
+}
+
+.scheduleHistorySection time {
+  flex: 0 0 auto;
+  font-variant-numeric: tabular-nums;
+}
+
+.scheduleHistoryValue,
+.scheduleHistoryCategoryValue {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.scheduleHistorySeparator {
+  flex: 0 0 auto;
+  color: var(--color-border-strong);
+}
+
+.scheduleHistoryValue {
+  color: var(--color-ink-soft);
+  font-weight: 700;
 }

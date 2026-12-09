@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import styles from "./Calendar.module.css";
 import { BREAK_DAY_IMAGES } from "./images";
 
@@ -11,6 +12,20 @@ const EVENT_COLORS = {
   personal: "var(--color-event-personal)",
 };
 
+function getKstDateKey(value) {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "";
+
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: "Asia/Seoul",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(date);
+  const part = (type) => parts.find((item) => item.type === type)?.value || "";
+  return `${part("year")}-${part("month")}-${part("day")}`;
+}
+
 export default function ScheduleReadOnlyModal({
   dateStr,
   data,
@@ -19,6 +34,7 @@ export default function ScheduleReadOnlyModal({
   onRegister,
 }) {
   const [year, month, day] = dateStr.split("-").map(Number);
+  const [broadcastHistory, setBroadcastHistory] = useState([]);
 
   const events = data?.events || [];
   const memo = data?.memo || "";
@@ -31,6 +47,36 @@ export default function ScheduleReadOnlyModal({
   const breakDayImage = BREAK_DAY_IMAGES.find(
     (image) => image.id === data?.breakDayImageId,
   );
+
+  useEffect(() => {
+    const controller = new AbortController();
+    setBroadcastHistory([]);
+
+    fetch(`/api/chzzk/title-history?date=${encodeURIComponent(dateStr)}`, {
+      cache: "no-store",
+      signal: controller.signal,
+    })
+      .then((response) => {
+        if (!response.ok) throw new Error("방송 타임라인 조회 실패");
+        return response.json();
+      })
+      .then((result) => {
+        if (!controller.signal.aborted) {
+          setBroadcastHistory(
+            Array.isArray(result.items)
+              ? result.items.filter((entry) => getKstDateKey(entry.observed_at) === dateStr)
+              : [],
+          );
+        }
+      })
+      .catch((error) => {
+        if (error.name !== "AbortError") {
+          console.error("방송 타임라인 조회 오류:", error);
+        }
+      });
+
+    return () => controller.abort();
+  }, [dateStr]);
 
   return (
     <div className={styles.modalOverlay} onClick={onClose}>
@@ -154,6 +200,66 @@ export default function ScheduleReadOnlyModal({
                 )}
               </div>
             </>
+          )}
+
+          {broadcastHistory.length > 0 && (
+            <section className={styles.scheduleHistorySection} aria-label="방송 타임라인">
+              <h4>타임라인</h4>
+              <ol>
+                {broadcastHistory
+                  .slice()
+                  .reverse()
+                  .map((entry, index) => {
+                    const isStart = entry.event_type === "live_start";
+                    const isEnd = entry.event_type === "live_end";
+                    const isCategory = entry.event_type === "category";
+                    const title = isEnd || isCategory ? "" : entry.live_title || "";
+                    const category = isEnd ? "" : entry.live_category || "";
+                    const label = isStart
+                      ? "방송 시작"
+                      : isEnd
+                        ? "방송 종료"
+                        : isCategory
+                          ? "카테고리 변경"
+                          : entry.event_type === "title_and_category"
+                            ? "방제·카테고리 변경"
+                            : "방제 변경";
+                    const eventClass = isStart
+                      ? styles.scheduleHistoryStart
+                      : isEnd
+                        ? styles.scheduleHistoryEnd
+                        : isCategory
+                          ? styles.scheduleHistoryCategory
+                          : styles.scheduleHistoryChange;
+                    const observedAt = new Date(entry.observed_at);
+                    const time = Number.isNaN(observedAt.getTime())
+                      ? ""
+                      : new Intl.DateTimeFormat("ko-KR", {
+                          timeZone: "Asia/Seoul",
+                          hour: "2-digit",
+                          minute: "2-digit",
+                          hour12: false,
+                        }).format(observedAt);
+
+                    return (
+                      <li key={`${entry.observed_at}-${entry.event_type}-${index}`}>
+                        <span className={`${styles.scheduleHistoryBadge} ${eventClass}`}>
+                          {label}
+                        </span>
+                        {time && <time dateTime={entry.observed_at}>{time}</time>}
+                        {time && title && (
+                          <span className={styles.scheduleHistorySeparator} aria-hidden="true">·</span>
+                        )}
+                        {title && <span className={styles.scheduleHistoryValue} title={title}>{title}</span>}
+                        {category && (time || title) && (
+                          <span className={styles.scheduleHistorySeparator} aria-hidden="true">·</span>
+                        )}
+                        {category && <span className={styles.scheduleHistoryCategoryValue} title={category}>{category}</span>}
+                      </li>
+                    );
+                  })}
+              </ol>
+            </section>
           )}
 
         </div>

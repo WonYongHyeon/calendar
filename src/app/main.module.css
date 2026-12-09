@@ -592,8 +592,9 @@
 
 .scheduleEventsBlock li small {
   display: block;
+  margin-left: -14px;
   margin-top: 2px;
-  padding-left: var(--space-3);
+  padding-left: 12px;
   border-left: 2px solid #dfe3f4;
   color: var(--color-text-muted);
   font-size: 0.9em;

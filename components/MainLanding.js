@@ -118,6 +118,20 @@ function formatTitleHistoryTime(value) {
   }).format(date);
 }
 
+function getKstDateKey(value) {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "";
+
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: "Asia/Seoul",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(date);
+  const part = (type) => parts.find((item) => item.type === type)?.value || "";
+  return `${part("year")}-${part("month")}-${part("day")}`;
+}
+
 function useDialogKeyboardAccess(isOpen, dialogRef, onClose) {
   const closeHandler = useRef(onClose);
   const returnFocusTo = useRef(null);
@@ -485,6 +499,11 @@ export default function MainLanding() {
   const todayBroadcastMinutes = (todaySchedule?.broadcastTimes || [])
     .map(getBroadcastTimeMinutes)
     .filter(Number.isFinite);
+  const todayBroadcastTitleHistory = today
+    ? broadcastTitleHistory.filter(
+        (entry) => getKstDateKey(entry.observed_at) === today.key,
+      )
+    : [];
   const showTomorrowPlan =
     live?.isLive === false &&
     live?.status !== "unavailable" &&
@@ -564,14 +583,14 @@ export default function MainLanding() {
           </div>
         )}
 
-        {showTimeline && broadcastTitleHistory.length > 0 && (
+        {showTimeline && todayBroadcastTitleHistory.length > 0 && (
           <section
             className={styles.broadcastTitleHistory}
             aria-label="최근 방송 타임라인"
           >
             <h3>타임라인</h3>
             <ol>
-              {broadcastTitleHistory
+              {todayBroadcastTitleHistory
                 .slice()
                 .reverse()
                 .map((entry) => {

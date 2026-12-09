@@ -1584,7 +1584,11 @@ button {
 
 /* 주간 카드 안의 메모는 날짜 칸 너비에 맞춰 작게 표시 */
 .schedule-day .event-memo {
+  align-self: flex-start;
   box-sizing: border-box;
+  width: calc(100% - 4px);
+  margin-left: 4px;
+  padding-left: 9px;
   overflow: hidden;
   font-size: 10px;
   line-height: 1.3;
