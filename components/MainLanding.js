@@ -281,12 +281,15 @@ export default function MainLanding() {
   }, []);
 
   useEffect(() => {
-    if (activeTab !== "home") return undefined;
+    if (activeTab !== "home" || !today?.key) return undefined;
     let active = true;
 
     const loadBroadcastTitleHistory = async () => {
       try {
-        const response = await fetch("/api/chzzk/title-history", { cache: "no-store" });
+        const response = await fetch(
+          `/api/chzzk/title-history?date=${encodeURIComponent(today.key)}`,
+          { cache: "no-store" },
+        );
         if (!response.ok) throw new Error("방제 기록 조회 실패");
         const data = await response.json();
         if (active) setBroadcastTitleHistory(data.items || []);
@@ -301,7 +304,7 @@ export default function MainLanding() {
       active = false;
       window.clearInterval(timer);
     };
-  }, [activeTab]);
+  }, [activeTab, today?.key]);
 
   useEffect(() => {
     const updateToday = () => {

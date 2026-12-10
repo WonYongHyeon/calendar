@@ -79,7 +79,13 @@ export default function ScheduleReadOnlyModal({
   }, [dateStr]);
 
   return (
-    <div className={styles.modalOverlay} onClick={onClose}>
+    <div
+      className={styles.modalOverlay}
+      role="dialog"
+      aria-modal="true"
+      aria-label={`${year}년 ${month}월 ${day}일 일정 상세`}
+      onClick={onClose}
+    >
       <div
         className={`${styles.modalContent} ${styles.readOnlyModal}`}
         onClick={(e) => e.stopPropagation()}

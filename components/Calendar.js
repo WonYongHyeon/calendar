@@ -8,6 +8,14 @@ import Swal from "sweetalert2";
 import Popover from "@mui/material/Popover";
 
 const PICKER_ROW_HEIGHT = 40;
+const EMPTY_SCHEDULE_DATA = Object.freeze({
+  events: Object.freeze([]),
+  memo: "",
+  version: 0,
+  isBreakDay: false,
+  breakDayImageId: null,
+  broadcastTimes: Object.freeze([]),
+});
 
 // 왼쪽 화살표 SVG 컴포넌트
 const PrevArrow = () => (
@@ -700,6 +708,8 @@ const Calendar = ({ isAdmin = false, fitViewport = false }) => {
 
   const year = currentDate.getFullYear();
   const month = currentDate.getMonth();
+  const selectedScheduleData =
+    (selectedDate && scheduleData[selectedDate]) || EMPTY_SCHEDULE_DATA;
   const firstDayOfMonth = new Date(year, month, 1).getDay();
   const lastDateOfMonth = new Date(year, month + 1, 0).getDate();
   const days = ["일", "월", "화", "수", "목", "금", "토"];
@@ -1059,31 +1069,14 @@ const Calendar = ({ isAdmin = false, fitViewport = false }) => {
         (isScheduleEditorOpen ? (
           <ScheduleModal
             dateStr={selectedDate}
-            data={
-              scheduleData[selectedDate] || {
-                events: [],
-                memo: "",
-                version: 0,
-                isBreakDay: false,
-                breakDayImageId: null,
-                broadcastTimes: [],
-              }
-            }
+            data={selectedScheduleData}
             onClose={() => setIsScheduleEditorOpen(false)}
             onSave={handleSaveSchedule}
           />
         ) : (
           <ScheduleReadOnlyModal
             dateStr={selectedDate}
-            data={
-              scheduleData[selectedDate] || {
-                events: [],
-                memo: "",
-                isBreakDay: false,
-                breakDayImageId: null,
-                broadcastTimes: [],
-              }
-            }
+            data={selectedScheduleData}
             onClose={handleCloseModal}
             canEdit={isAdmin}
             onRegister={() => setIsScheduleEditorOpen(true)}

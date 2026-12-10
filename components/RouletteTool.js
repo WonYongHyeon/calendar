@@ -3,14 +3,17 @@
 import { Suspense, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useChzzkChat } from "../src/app/hooks/useChzzkChat";
+import { DEFAULT_CHZZK_CHANNEL_ID } from "../src/lib/chzzk";
 import RouletteCanvas from "./RouletteCanvas";
 import RouletteControls from "./RouletteControls";
 import styles from "./Roulette.module.css";
 
 function RouletteContent() {
   const searchParams = useSearchParams();
-  const initialChannel = searchParams.get("channel") || "";
   const isObs = searchParams.get("obs") === "1" || searchParams.get("obs") === "true";
+  const initialChannel = isObs
+    ? ""
+    : searchParams.get("channel")?.trim() || DEFAULT_CHZZK_CHANNEL_ID;
   const [channelId, setChannelId] = useState(initialChannel);
   const { status, errorMsg } = useChzzkChat(channelId);
 

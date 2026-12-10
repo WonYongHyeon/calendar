@@ -600,7 +600,13 @@ const ScheduleModal = ({ dateStr, data, onClose, onSave }) => {
   const activeEvent = events.find((event) => event.id === activeId);
 
   return (
-    <div className={styles.modalOverlay} onClick={onClose}>
+    <div
+      className={styles.modalOverlay}
+      role="dialog"
+      aria-modal="true"
+      aria-label={`${date.getFullYear()}년 ${date.getMonth() + 1}월 ${date.getDate()}일 일정 등록`}
+      onClick={onClose}
+    >
       <div
         className={`${styles.modalContent} ${styles.editModal}`}
         onClick={(e) => e.stopPropagation()}

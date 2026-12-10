@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouletteStore } from "../src/app/store/useRouletteStore";
+import { DEFAULT_CHZZK_CHANNEL_ID } from "../src/lib/chzzk";
 import styles from "./Roulette.module.css";
 
 const STATUS_LABEL = {
@@ -17,7 +18,9 @@ export default function RouletteControls({
   connectionStatus,
   errorMsg,
 }) {
-  const [inputChannel, setInputChannel] = useState(channelId || "");
+  const [inputChannel, setInputChannel] = useState(
+    channelId === DEFAULT_CHZZK_CHANNEL_ID ? "" : channelId || "",
+  );
   const [manualLabel, setManualLabel] = useState("");
   const [expandedItemIds, setExpandedItemIds] = useState(() => new Set());
 
@@ -51,7 +54,11 @@ export default function RouletteControls({
 
   const handleConnectSubmit = (e) => {
     e.preventDefault();
-    onChangeChannelId(inputChannel.trim());
+    const nextChannelId = inputChannel.trim() || DEFAULT_CHZZK_CHANNEL_ID;
+    setInputChannel(
+      nextChannelId === DEFAULT_CHZZK_CHANNEL_ID ? "" : nextChannelId,
+    );
+    onChangeChannelId(nextChannelId);
   };
 
   const handleManualAdd = (e) => {
@@ -74,7 +81,7 @@ export default function RouletteControls({
             type="text"
             value={inputChannel}
             onChange={(e) => setInputChannel(e.target.value)}
-            placeholder="예: 45b7e3..."
+            placeholder="미입력 시 해블린 채널에 자동 연결됩니다."
             className={styles.input}
           />
           <button type="submit" className={styles.primaryBtn}>
