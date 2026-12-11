@@ -2003,3 +2003,21 @@ html[data-theme="dark"] .youtube-list-thumbnail,
 html[data-theme="dark"] .video-empty {
   background-color: var(--cafe-surface-soft);
 }
+.week-banner-settings-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--color-border, #dfe3f4);
+  border-radius: 999px;
+  color: var(--color-brand-strong, #5968b9);
+  background: var(--color-surface, #fff);
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.week-banner-settings-link:hover {
+  border-color: var(--color-brand, #6876c8);
+}
+

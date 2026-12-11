@@ -41,12 +41,6 @@ const LINKS = [
   },
 ];
 
-const TOP_BANNER_URL =
-  "https://ecimg.cafe24img.com/pg2395b21531260022/sandboxpop/web/upload/appfiles/ZaReJam3QiELznoZeGGkMG/6ec015e0dfbc1602a807ddea859f9602.png";
-
-const TOP_BANNER_LINK =
-  "https://sandboxpop.cafe24.com/product/list.html?cate_no=261"; // 이동할 주소로 변경
-
 const DAYS = ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"];
 
 // 하루에 표시할 최대 일정 수
@@ -867,40 +861,34 @@ function LatestVideos() {
 ======================================== */
 
 export default function CafePage() {
+  const [banner, setBanner] = useState({ imageUrl: "", linkUrl: "" });
+
+  useEffect(() => {
+    let active = true;
+    fetch("/api/week-banner", { cache: "no-store" })
+      .then((response) => (response.ok ? response.json() : null))
+      .then((data) => {
+        if (active && data?.banner) setBanner(data.banner);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
+
   return (
     <main className="cafe-page">
-      <div
-        style={{
-          width: "100%",
-          display: "flex",
-          justifyContent: "center",
-        }}
-      >
-        <a
-          href={TOP_BANNER_LINK}
-          target="_blank"
-          rel="noopener noreferrer"
-          style={{
-            display: "block",
-            width: "100%",
-            maxWidth: "100%",
-            borderRadius: "12px",
-            overflow: "hidden",
-          }}
-        >
-          <img
-            src={TOP_BANNER_URL}
-            alt="상단 배너"
-            style={{
-              width: "100%",
-              maxWidth: "100%",
-              height: "auto",
-              borderRadius: "12px",
-              display: "block",
-            }}
-          />
-        </a>
-      </div>
+      {banner.imageUrl && (
+        <div style={{ width: "100%", display: "flex", justifyContent: "center" }}>
+          {banner.linkUrl ? (
+            <a href={banner.linkUrl} target="_blank" rel="noopener noreferrer" style={{ display: "block", width: "100%", borderRadius: "12px", overflow: "hidden" }}>
+              <img src={banner.imageUrl} alt="상단 배너" referrerPolicy="no-referrer" style={{ width: "100%", height: "auto", borderRadius: "12px", display: "block" }} />
+            </a>
+          ) : (
+            <img src={banner.imageUrl} alt="상단 배너" referrerPolicy="no-referrer" style={{ width: "100%", height: "auto", borderRadius: "12px", display: "block" }} />
+          )}
+        </div>
+      )}
       <WeeklySchedule />
       <QuickLinks />
       <LatestVideos />
