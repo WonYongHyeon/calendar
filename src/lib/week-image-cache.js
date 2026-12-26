@@ -1,6 +1,6 @@
 import { getCloudflareContext } from "@opennextjs/cloudflare";
 
-export const WEEK_IMAGE_SVG_CACHE_KEY = "week-schedule-svg:v5";
+export const WEEK_IMAGE_SVG_CACHE_KEY = "week-schedule-svg:v6";
 export const WEEK_IMAGE_PNG_CACHE_KEY = "week-schedule-png:v1";
 
 const KV_CACHE_TTL_SECONDS = 300;

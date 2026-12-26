@@ -10,17 +10,17 @@ import {
 
 export const dynamic = "force-dynamic";
 
-// Match Naver Cafe's 828px 2-column gate width with an exact 112px column width
-// (784 / 7 = 112) and half-pixel 1px strokes. Render at exact 2x (1656x720) so
-// both direct SVG views and pre-rendered PNG exports stay razor-sharp.
-const VIEWBOX_WIDTH = 828;
-const VIEWBOX_HEIGHT = 360;
-const WIDTH = 1656;
-const HEIGHT = 720;
+// Exact 740px base width (matching Naver Cafe's forced cafe_wa740) rendered at
+// exact 2x (1480x800) so the 2:1 downscale stays clean with zero fractional scaling.
+// 714 / 7 = 102 exact integer column width.
+const VIEWBOX_WIDTH = 740;
+const VIEWBOX_HEIGHT = 400;
+const WIDTH = 1480;
+const HEIGHT = 800;
 
-const FRAME = { x: 12, y: 12, width: 804, height: 336 };
-const GRID = { x: 22, y: 84, width: 784, height: 250 };
-const DAY_WIDTH = 112;
+const FRAME = { x: 6, y: 6, width: 728, height: 388 };
+const GRID = { x: 13, y: 74, width: 714, height: 312 };
+const DAY_WIDTH = 102;
 const DAY_NAMES = ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"];
 const EVENT_COLORS = {
   morning: "#d6eaff",
@@ -102,40 +102,77 @@ function clipTextByUnits(value, maxUnits) {
   return `${result.trimEnd()}…`;
 }
 
-function wrapMemo(value, maxUnits = 8.8, maxLines = 2) {
+function textUnits(value) {
+  let units = 0;
+  for (const char of String(value ?? "")) units += charUnits(char);
+  return units;
+}
+
+function wrapByUnits(value, maxUnits, maxLines = 2) {
   const sourceLines = String(value ?? "")
     .trim()
     .split(/\n+/)
-    .map((line) => line.trim())
+    .map((line) => line.trim().replace(/\s+/g, " "))
     .filter(Boolean);
   const lines = [];
   let truncated = false;
 
   for (let lineIndex = 0; lineIndex < sourceLines.length; lineIndex += 1) {
-    const chars = [...sourceLines[lineIndex]];
-    let cursor = 0;
+    const words = sourceLines[lineIndex].split(" ").filter(Boolean);
+    let current = "";
 
-    while (cursor < chars.length) {
+    for (let wordIndex = 0; wordIndex < words.length; wordIndex += 1) {
+      const word = words[wordIndex];
+      const candidate = current ? `${current} ${word}` : word;
+
+      if (textUnits(candidate) <= maxUnits) {
+        current = candidate;
+        continue;
+      }
+
+      if (current) {
+        if (lines.length + 1 >= maxLines) {
+          lines.push(current);
+          truncated = true;
+          break;
+        }
+        lines.push(current);
+        current = "";
+      }
+
+      // Single word longer than one line: split by character units.
+      const chars = [...word];
+      let chunk = "";
+      for (let i = 0; i < chars.length; i += 1) {
+        const nextChunk = chunk + chars[i];
+        if (chunk && textUnits(nextChunk) > maxUnits) {
+          if (lines.length + 1 >= maxLines) {
+            lines.push(chunk);
+            truncated = true;
+            break;
+          }
+          lines.push(chunk);
+          chunk = chars[i];
+        } else {
+          chunk = nextChunk;
+        }
+      }
+      if (truncated) break;
+      current = chunk;
+    }
+
+    if (truncated) break;
+    if (current) {
       if (lines.length >= maxLines) {
         truncated = true;
         break;
       }
-      let current = "";
-      let used = 0;
-      while (cursor < chars.length) {
-        const next = charUnits(chars[cursor]);
-        if (current && used + next > maxUnits) break;
-        current += chars[cursor];
-        used += next;
-        cursor += 1;
-      }
-      lines.push(current.trimEnd());
+      lines.push(current);
     }
-
     if (lines.length >= maxLines && lineIndex < sourceLines.length - 1) {
       truncated = true;
+      break;
     }
-    if (truncated) break;
   }
 
   if (truncated && lines.length > 0) {
@@ -150,18 +187,29 @@ function renderEvent(event, x, y) {
 
   const dot = EVENT_COLORS[event?.scheduleType] || EVENT_COLORS.default;
   const memo = typeof event?.memo === "string" ? event.memo.trim() : "";
-  const clippedTitle = clipTextByUnits(title, 8.4);
-  let svg = `<circle cx="${x + 9}" cy="${y + 4}" r="3" fill="${dot}"/><text x="${x + 16}" y="${y + 8}" font-size="10.5" font-weight="700" fill="#282c44">${escapeXml(clippedTitle)}</text>`;
-  let height = 16;
+  const titleLines = wrapByUnits(title, 7.6, 2);
+  const titleSvg = titleLines
+    .map(
+      (line, index) =>
+        `<text x="${x + 15}" y="${y + 10 + index * 14}" font-size="11.5" font-weight="700" fill="#1f243d">${escapeXml(line)}</text>`,
+    )
+    .join("");
+  let svg = `<circle cx="${x + 8}" cy="${y + 6}" r="3.2" fill="${dot}"/>${titleSvg}`;
+  let height = 14 + 14 * (titleLines.length - 1);
 
   if (memo) {
-    const memoLines = wrapMemo(memo);
-    const memoSvg = memoLines.map((line, index) =>
-      `<text x="${x + 19}" y="${y + 22 + index * 13}" font-size="9.5" font-weight="400" fill="#525b7d">${escapeXml(line)}</text>`
-    ).join("");
+    const memoLines = wrapByUnits(memo, 8.2, 2);
+    const memoTop = y + height + 13;
+    const memoSvg = memoLines
+      .map(
+        (line, index) =>
+          `<text x="${x + 16}" y="${memoTop + index * 13}" font-size="10" font-weight="400" fill="#475070">${escapeXml(line)}</text>`,
+      )
+      .join("");
+    const memoRuleStart = y + height + 4;
     const memoRuleHeight = 10 + 13 * Math.max(0, memoLines.length - 1);
-    svg += `<path d="M ${x + 9} ${y + 13} v ${memoRuleHeight}" stroke="#c9d0ea" stroke-width="1.5" stroke-linecap="round"/>${memoSvg}`;
-    height += 13 * memoLines.length + 3;
+    svg += `<path d="M ${x + 8} ${memoRuleStart} v ${memoRuleHeight}" stroke="#c2cae6" stroke-width="2" stroke-linecap="round"/>${memoSvg}`;
+    height += 13 * memoLines.length + 5;
   }
   return { svg, height };
 }
@@ -178,51 +226,51 @@ function renderDay(date, index, record, todayKey) {
   const isBreakDay = Boolean(record?.is_break_day);
 
   let content = "";
-  let y = GRID.y + 60;
+  let y = GRID.y + 62;
   if (isBreakDay) {
-    content = `<text x="${centerX}" y="${GRID.y + 56}" text-anchor="middle" font-size="11.5" font-weight="700" fill="#7a8096">휴방</text>`;
+    content = `<text x="${centerX}" y="${GRID.y + 60}" text-anchor="middle" font-size="12.5" font-weight="700" fill="#6f768e">휴방</text>`;
   } else {
     if (times.length) {
-      content += `<text x="${centerX}" y="${GRID.y + 45}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#5360b4">${escapeXml(times.join("  "))}</text>`;
+      content += `<text x="${centerX}" y="${GRID.y + 47}" text-anchor="middle" font-size="11.5" font-weight="700" fill="#4c59b0">${escapeXml(times.join("  "))}</text>`;
     }
     const visibleEvents = [];
     // Reserve the bottom strip for +N more and the TODAY badge.
-    const contentLimit = GRID.y + GRID.height - 46;
+    const contentLimit = GRID.y + GRID.height - 50;
     for (const event of events.slice(0, 4)) {
       const rendered = renderEvent(event, x, y);
       if (rendered.height === 0) continue;
       if (y + rendered.height > contentLimit) break;
       content += rendered.svg;
       visibleEvents.push(event);
-      y += rendered.height + 10;
+      y += rendered.height + 11;
     }
     const hiddenCount = Math.max(0, events.length - visibleEvents.length);
     if (hiddenCount) {
-      content += `<text x="${centerX}" y="${GRID.y + GRID.height - 34}" text-anchor="middle" font-size="10" font-weight="700" fill="#5360b4">+${hiddenCount}개 더보기</text>`;
+      content += `<text x="${centerX}" y="${GRID.y + GRID.height - 36}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#4c59b0">+${hiddenCount}개 더보기</text>`;
     }
     if (!times.length && !events.length) {
-      content += `<text x="${centerX}" y="${GRID.y + 52}" text-anchor="middle" font-size="11" font-weight="700" fill="#8d92a8">일정 없음</text>`;
+      content += `<text x="${centerX}" y="${GRID.y + 56}" text-anchor="middle" font-size="11.5" font-weight="700" fill="#8288a0">일정 없음</text>`;
     }
   }
 
   const dateTextColor = isToday
-    ? "#5360b4"
+    ? "#4c59b0"
     : isSunday
-      ? "#6e5cad"
+      ? "#6753aa"
       : isSaturday
-        ? "#3373b5"
-        : "#5360b4";
+        ? "#2c6db2"
+        : "#4c59b0";
   const background = `<rect x="${x}" y="${GRID.y}" width="${DAY_WIDTH}" height="${GRID.height}" fill="#ffffff"/>`;
-  const dateAndDay = `<text x="${centerX}" y="${GRID.y + 25}" text-anchor="middle" font-size="13" font-weight="800" fill="${dateTextColor}">${shortDate(date)} ${DAY_NAMES[index]}</text>`;
+  const dateAndDay = `<text x="${centerX}" y="${GRID.y + 26}" text-anchor="middle" font-size="13" font-weight="800" fill="${dateTextColor}">${shortDate(date)} ${DAY_NAMES[index]}</text>`;
   const todayBadge = isToday
-    ? `<rect x="${centerX - 28}" y="${GRID.y + GRID.height - 25}" width="56" height="18" rx="9" fill="#6875c4"/><text x="${centerX}" y="${GRID.y + GRID.height - 12}" text-anchor="middle" font-size="9.5" font-weight="800" fill="#ffffff">TODAY</text>`
+    ? `<rect x="${centerX - 30}" y="${GRID.y + GRID.height - 28}" width="60" height="20" rx="10" fill="#5b69bf"/><text x="${centerX}" y="${GRID.y + GRID.height - 14}" text-anchor="middle" font-size="10.5" font-weight="800" fill="#ffffff">TODAY</text>`
     : "";
 
   return `${background}${dateAndDay}${content}${todayBadge}`;
 }
 
 function calendarIcon() {
-  return `<rect x="26.5" y="36.5" width="25" height="25" rx="4" fill="#fff" stroke="#bec6e6" stroke-width="1"/><rect x="26" y="36" width="26" height="8" rx="3" fill="#e9a68e"/><path d="M32 32v7 M46 32v7" stroke="#6f7894" stroke-width="2" stroke-linecap="round"/><path d="M31 49h4 M37 49h4 M43 49h4 M31 55h4 M37 55h4 M43 55h4" stroke="#8d96b5" stroke-width="1.5"/>`;
+  return `<rect x="20.5" y="29.5" width="24" height="24" rx="4" fill="#fff" stroke="#b9c2e4" stroke-width="1"/><rect x="20" y="29" width="25" height="7" rx="3" fill="#e9a68e"/><path d="M26 26v6 M39 26v6" stroke="#66708c" stroke-width="2" stroke-linecap="round"/><path d="M24 41h4 M30.5 41h4 M37 41h4 M24 47h4 M30.5 47h4 M37 47h4" stroke="#858fb0" stroke-width="1.5"/>`;
 }
 
 function decodeXml(value) {
@@ -370,9 +418,9 @@ export async function GET(request) {
     const range = `${weekStart.getUTCFullYear()}. ${shortDate(weekDates[0])} ~ ${shortDate(weekDates[6])}`;
     const separators = Array.from({ length: 6 }, (_, index) => {
       const x = GRID.x + (index + 1) * DAY_WIDTH + 0.5;
-      return `<path d="M ${x} ${GRID.y} V ${GRID.y + GRID.height}" stroke="#cfd5f0" stroke-width="1"/>`;
+      return `<path d="M ${x} ${GRID.y} V ${GRID.y + GRID.height}" stroke="#c8d0ec" stroke-width="1"/>`;
     }).join("");
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${WIDTH}" height="${HEIGHT}" viewBox="0 0 ${VIEWBOX_WIDTH} ${VIEWBOX_HEIGHT}" font-family="'Noto Sans KR', sans-serif"><rect width="${VIEWBOX_WIDTH}" height="${VIEWBOX_HEIGHT}" fill="#f7f8ff"/><rect x="${FRAME.x + 0.5}" y="${FRAME.y + 0.5}" width="${FRAME.width - 1}" height="${FRAME.height - 1}" rx="20" fill="#ffffff" stroke="#cfd5f0" stroke-width="1"/>${calendarIcon()}<text x="64" y="57" font-size="25" font-weight="800" letter-spacing="-0.8" fill="#282c44">주간 일정표</text><text x="196" y="56" font-size="13" font-weight="700" fill="#5663b8">WEEKLY SCHEDULE</text><rect x="626.5" y="32.5" width="179" height="31" rx="15.5" fill="#f2f3ff" stroke="#cfd5f0" stroke-width="1"/><text x="716" y="53" text-anchor="middle" font-size="12" font-weight="700" fill="#5d6494">${escapeXml(range)}</text><rect x="${GRID.x}" y="${GRID.y}" width="${GRID.width}" height="${GRID.height}" rx="16" fill="#ffffff"/><clipPath id="gridClip"><rect x="${GRID.x}" y="${GRID.y}" width="${GRID.width}" height="${GRID.height}" rx="16"/></clipPath><g clip-path="url(#gridClip)">${daysSvg}${separators}</g><rect x="${GRID.x + 0.5}" y="${GRID.y + 0.5}" width="${GRID.width - 1}" height="${GRID.height - 1}" rx="16" fill="none" stroke="#cfd5f0" stroke-width="1"/></svg>`;
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${WIDTH}" height="${HEIGHT}" viewBox="0 0 ${VIEWBOX_WIDTH} ${VIEWBOX_HEIGHT}" font-family="'Noto Sans KR', sans-serif"><rect width="${VIEWBOX_WIDTH}" height="${VIEWBOX_HEIGHT}" fill="#f7f8ff"/><rect x="${FRAME.x + 0.5}" y="${FRAME.y + 0.5}" width="${FRAME.width - 1}" height="${FRAME.height - 1}" rx="18" fill="#ffffff" stroke="#c8d0ec" stroke-width="1"/>${calendarIcon()}<text x="56" y="50" font-size="24" font-weight="800" letter-spacing="-0.6" fill="#1f243d">주간 일정표</text><text x="182" y="49" font-size="12" font-weight="700" fill="#4c59b0">WEEKLY SCHEDULE</text><rect x="546.5" y="25.5" width="180" height="32" rx="16" fill="#f2f3ff" stroke="#c8d0ec" stroke-width="1"/><text x="636.5" y="46" text-anchor="middle" font-size="12" font-weight="700" fill="#4f5785">${escapeXml(range)}</text><rect x="${GRID.x}" y="${GRID.y}" width="${GRID.width}" height="${GRID.height}" rx="14" fill="#ffffff"/><clipPath id="gridClip"><rect x="${GRID.x}" y="${GRID.y}" width="${GRID.width}" height="${GRID.height}" rx="14"/></clipPath><g clip-path="url(#gridClip)">${daysSvg}${separators}</g><rect x="${GRID.x + 0.5}" y="${GRID.y + 0.5}" width="${GRID.width - 1}" height="${GRID.height - 1}" rx="14" fill="none" stroke="#c8d0ec" stroke-width="1"/></svg>`;
     const { svg: finalSvg, textMode } = await convertScheduleTextToPaths(svg);
 
     await writeWeekImageCache(todayKey, finalSvg, textMode);

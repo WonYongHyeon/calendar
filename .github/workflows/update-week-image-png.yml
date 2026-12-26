@@ -28,11 +28,11 @@ jobs:
           mkdir -p /tmp/resvg
           npm --prefix /tmp/resvg install --no-audit --no-fund @resvg/resvg-js
 
-      - name: Render 828px (2x 1656px) PNG from /week/image SVG
+      - name: Render 740px (2x 1480px) PNG from /week/image SVG
         env:
           RESVG_PACKAGE_PATH: /tmp/resvg/node_modules/@resvg/resvg-js
           SVG_SOURCE_URL: https://calendar.haevelyn.workers.dev/week/image?format=svg&refresh=1
-          PNG_WIDTH: "1656"
+          PNG_WIDTH: "1480"
           PNG_OUTPUT_PATH: /tmp/week-schedule.png
           PNG_METADATA_PATH: /tmp/week-schedule.metadata.json
         run: node scripts/render-week-image-png.mjs
