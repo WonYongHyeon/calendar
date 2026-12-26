@@ -26,7 +26,6 @@ jobs:
       - name: Install @resvg/resvg-js (isolated)
         run: |
           mkdir -p /tmp/resvg
-          npm --prefix /tmp/resvg init -y > /dev/null
           npm --prefix /tmp/resvg install --no-audit --no-fund @resvg/resvg-js
 
       - name: Render 828px (2x 1656px) PNG from /week/image SVG
