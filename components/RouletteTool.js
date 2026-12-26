@@ -13,7 +13,7 @@ function RouletteContent() {
   const isObs = searchParams.get("obs") === "1" || searchParams.get("obs") === "true";
   const initialChannel = isObs
     ? ""
-    : searchParams.get("channel")?.trim() || DEFAULT_CHZZK_CHANNEL_ID;
+    : searchParams.get("channel")?.trim() || "";
   const [channelId, setChannelId] = useState(initialChannel);
   const { status, errorMsg } = useChzzkChat(channelId);
 

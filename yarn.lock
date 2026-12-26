@@ -5744,6 +5744,11 @@ onetime@^5.1.0, onetime@^5.1.2:
   dependencies:
     mimic-fn "^2.1.0"
 
+opentype.js@^2.0.2:
+  version "2.0.2"
+  resolved "https://registry.npmjs.org/opentype.js/-/opentype.js-2.0.2.tgz"
+  integrity sha512-LliKRkSHBh8+muxnIv+d+C09WDH8KOJWttdsbRDpekgfSet0KkhbVVFPci+W8D+ijV52VhPvTipL+6FuYL0F+w==
+
 os-paths@^4.0.1:
   version "4.4.0"
   resolved "https://registry.npmjs.org/os-paths/-/os-paths-4.4.0.tgz"

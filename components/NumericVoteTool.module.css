@@ -1,0 +1,97 @@
+.tool {
+  display: grid;
+  gap: 14px;
+  width: min(100%, 760px);
+  color: var(--color-ink);
+}
+
+.tool h1, .tool h2, .tool p {
+  margin: 0;
+}
+
+.tool p {
+  color: var(--color-text-secondary);
+  line-height: 1.5;
+}
+
+.panel {
+  display: grid;
+  gap: 12px;
+  padding: 18px;
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+  background: var(--color-surface);
+}
+
+.panel h2 {
+  font-size: 18px;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.row input {
+  flex: 1;
+  min-width: 120px;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  color: var(--color-ink);
+  background: var(--color-canvas);
+}
+
+.tool button {
+  justify-self: start;
+  min-height: 40px;
+  padding: 0 16px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  color: white;
+  background: var(--color-brand);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.tool button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.tool button.secondary {
+  border-color: var(--color-border);
+  color: var(--color-ink);
+  background: var(--color-canvas);
+}
+
+.status {
+  color: var(--color-text-secondary);
+  font-size: 13px;
+}
+
+.options, .result {
+  display: grid;
+  gap: 8px;
+}
+
+.result .row {
+  justify-content: space-between;
+}
+
+.track {
+  height: 12px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--color-brand-soft);
+}
+
+.track > div {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--color-brand);
+  transition: width 200ms ease;
+}

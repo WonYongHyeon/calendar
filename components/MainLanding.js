@@ -12,6 +12,7 @@ import chzzkIcon from "../src/images/chzzk.png";
 import MonthlySchedule from "./MonthlySchedule";
 import RouletteTool from "./RouletteTool";
 import AttendanceTool from "./AttendanceTool";
+import BurgerGame from "./BurgerGame";
 
 const TABS = [
   { key: "home", label: "홈" },
@@ -1450,7 +1451,7 @@ export default function MainLanding() {
         )}
 
         {activeTab === "broadcast" && broadcastTool !== "attendance" && (
-          <section className={styles.broadcastSection} aria-label="방송도구">
+          <section className={`${styles.broadcastSection} ${broadcastTool === "burger" ? styles.burgerSection : ""}`} aria-label="방송도구">
             {!broadcastTool ? (
               <>
                 <h1>방송도구</h1>
@@ -1471,21 +1472,21 @@ export default function MainLanding() {
                   >
                     닉네임 수집
                   </button>
-                  <button type="button" disabled>
-                    준비 중
+                  <button type="button" onClick={() => setBroadcastTool("burger")}>
+                    햄버거 쌓기
                   </button>
                 </div>
               </>
             ) : (
               <>
-                <button
+                {broadcastTool !== "burger" && <button
                   className={styles.backButton}
                   type="button"
                   onClick={() => setBroadcastTool(null)}
                 >
                   ← 방송도구 목록
-                </button>
-                <RouletteTool />
+                </button>}
+                {broadcastTool === "burger" ? <BurgerGame /> : <RouletteTool />}
               </>
             )}
           </section>

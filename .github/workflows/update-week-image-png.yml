@@ -1,0 +1,52 @@
+name: Update Week Schedule PNG
+
+on:
+  workflow_dispatch:
+  schedule:
+    # Daily at 00:02 KST (15:02 UTC) so the TODAY badge rolls over automatically.
+    - cron: "2 15 * * *"
+
+concurrency:
+  group: update-week-schedule-png
+  cancel-in-progress: true
+
+jobs:
+  render-and-upload:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install @resvg/resvg-js (isolated)
+        run: |
+          mkdir -p /tmp/resvg
+          npm --prefix /tmp/resvg init -y > /dev/null
+          npm --prefix /tmp/resvg install --no-audit --no-fund @resvg/resvg-js
+
+      - name: Render 828px (2x 1656px) PNG from /week/image SVG
+        env:
+          RESVG_PACKAGE_PATH: /tmp/resvg/node_modules/@resvg/resvg-js
+          SVG_SOURCE_URL: https://calendar.haevelyn.workers.dev/week/image?format=svg&refresh=1
+          PNG_WIDTH: "1656"
+          PNG_OUTPUT_PATH: /tmp/week-schedule.png
+          PNG_METADATA_PATH: /tmp/week-schedule.metadata.json
+        run: node scripts/render-week-image-png.mjs
+
+      - name: Upload PNG to Cloudflare Workers KV (TITLE_STATE)
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          METADATA=$(cat /tmp/week-schedule.metadata.json)
+          npx --yes wrangler@4.151.0 kv key put week-schedule-png:v1 \
+            --path /tmp/week-schedule.png \
+            --binding TITLE_STATE \
+            --config wrangler.jsonc \
+            --metadata "$METADATA" \
+            --remote

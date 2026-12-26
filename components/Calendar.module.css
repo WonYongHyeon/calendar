@@ -551,7 +551,7 @@
   align-items: center;
 
   background-color: rgba(0, 0, 0, 0.5);
-  z-index: 1000;
+  z-index: 1100;
 }
 
 .modalContent {
@@ -4446,6 +4446,13 @@
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 3;
+}
+
+@media (max-width: 768px) {
+  .eventMemo,
+  .readOnlyEventContent p {
+    display: none;
+  }
 }
 
 /* 숨긴 일정이 있으면 더보기 버튼을 날짜 칸 아래쪽에 고정 */

@@ -1598,6 +1598,13 @@ button {
   -webkit-line-clamp: 3;
 }
 
+@media (max-width: 768px) {
+  .event-memo,
+  .schedule-day .event-memo {
+    display: none;
+  }
+}
+
 @media (max-width: 650px) {
   .schedule-day .event-memo {
     font-size: 9px;

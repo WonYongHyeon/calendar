@@ -3,6 +3,10 @@
 import { sql } from "@vercel/postgres";
 import { NextResponse } from "next/server";
 import { getCurrentAdmin } from "@/lib/admin-session";
+import {
+  invalidateWeekImageCache,
+  triggerWeekImagePngWorkflow,
+} from "@/lib/week-image-cache";
 
 export async function GET(request) {
   try {
@@ -279,6 +283,9 @@ export async function POST(request) {
         );
       }
 
+      await invalidateWeekImageCache();
+      await triggerWeekImagePngWorkflow();
+
       return NextResponse.json(
         {
           message: "Schedule updated successfully",
@@ -329,6 +336,9 @@ export async function POST(request) {
 
         RETURNING *;
       `;
+
+      await invalidateWeekImageCache();
+      await triggerWeekImagePngWorkflow();
 
       return NextResponse.json(
         {

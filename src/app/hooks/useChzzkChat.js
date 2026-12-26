@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouletteStore } from "../store/useRouletteStore";
 
-export function useChzzkChat(channelId, onChatMessage) {
+export function useChzzkChat(channelId, onChatMessage, { processRoulette = true } = {}) {
   const [status, setStatus] = useState("IDLE");
   const [errorMsg, setErrorMsg] = useState("");
   const wsRef = useRef(null);
@@ -116,7 +116,7 @@ export function useChzzkChat(channelId, onChatMessage) {
                 }
 
                 if (isCheeseDonation) {
-                  processChatMessage(uid, nickname, cleanMsg, "cheese");
+                  if (processRoulette) processChatMessage(uid, nickname, cleanMsg, "cheese");
                   continue;
                 }
 
@@ -137,7 +137,7 @@ export function useChzzkChat(channelId, onChatMessage) {
                   profile,
                 });
 
-                processChatMessage(uid, chatNickname, cleanMsg);
+                if (processRoulette) processChatMessage(uid, chatNickname, cleanMsg);
               }
             }
           } catch {
@@ -182,7 +182,7 @@ export function useChzzkChat(channelId, onChatMessage) {
         wsRef.current = null;
       }
     };
-  }, [channelId, processChatMessage]);
+  }, [channelId, processChatMessage, processRoulette]);
 
   return { status, errorMsg };
 }
