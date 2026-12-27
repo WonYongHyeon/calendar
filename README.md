@@ -78,18 +78,18 @@ npm run deploy
 
 ## 네이버 카페 대문에 주간 일정표 넣기
 
-2단 레이아웃의 대문 이미지 폭에 맞춰 828px로 표시하고, 이미지 주소는 2배 해상도 PNG를 우선 제공해요. 카페 대문 HTML에 아래 코드를 넣어 주세요.
+주간 일정 이미지는 네이버의 `cafe_wa740` 출력 크기인 740×400px로 만들어요. 표시 폭도 740px로 고정해 카페 HTML 영역의 폭에 따라 작아지지 않게 합니다. 카페 대문 HTML에 아래 코드를 넣어 주세요.
 
 ```html
-<div style="width:828px;max-width:100%;margin:0 auto;background:#f7f8ff;text-align:center">
+<div style="width:100%;max-width:828px;margin:0 auto;background:#f7f8ff;text-align:center">
   <img
     id="weekly-schedule"
-    src="https://calendar.haevelyn.workers.dev/week/image?format=png&amp;v=big828"
-    width="828"
+    src="https://calendar.haevelyn.workers.dev/week/image?format=png"
+    width="740"
     alt="주간 일정표"
-    style="display:block;width:100%;max-width:828px;height:auto;margin:0 auto"
+    style="display:block;width:740px;height:auto;margin:0 auto"
   >
 </div>
 ```
 
-일정표를 수정한 뒤에는 PNG 갱신 워크플로가 새 이미지를 Cloudflare KV에 올려요. 운영 주소가 PNG를 반환하는지 확인하려면 `/week/image?format=png&v=big828`를 열고 응답의 `Content-Type`이 `image/png`인지 확인해 주세요.
+일정표를 수정한 뒤에는 PNG 갱신 워크플로가 740×400 PNG를 Cloudflare KV에 올려요. 운영 주소가 PNG를 반환하는지 확인하려면 `/week/image?format=png`를 열고 응답의 `Content-Type`이 `image/png`인지 확인해 주세요.

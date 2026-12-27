@@ -10,13 +10,13 @@ import {
 
 export const dynamic = "force-dynamic";
 
-// Naver Cafe's two-column banner canvas is 828px wide. Keep the existing
-// 740x400 vector artboard and serve it at 2x resolution for Cafe's image pipeline.
+// Naver Cafe serves this image through cafe_wa740, so use its final 740x400
+// raster dimensions directly.
 // 714 / 7 = 102 exact integer column width on the vector artboard.
 const VIEWBOX_WIDTH = 740;
 const VIEWBOX_HEIGHT = 400;
-const WIDTH = 1656;
-const HEIGHT = 895;
+const WIDTH = 740;
+const HEIGHT = 400;
 
 const FRAME = { x: 6, y: 6, width: 728, height: 388 };
 const GRID = { x: 13, y: 74, width: 714, height: 312 };
