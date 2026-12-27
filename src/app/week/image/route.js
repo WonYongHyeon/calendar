@@ -10,13 +10,13 @@ import {
 
 export const dynamic = "force-dynamic";
 
-// Exact 740px base width (matching Naver Cafe's forced cafe_wa740) rendered at
-// exact 2x (1480x800) so the 2:1 downscale stays clean with zero fractional scaling.
-// 714 / 7 = 102 exact integer column width.
+// Naver Cafe's two-column banner canvas is 828px wide. Keep the existing
+// 740x400 vector artboard and serve it at 2x resolution for Cafe's image pipeline.
+// 714 / 7 = 102 exact integer column width on the vector artboard.
 const VIEWBOX_WIDTH = 740;
 const VIEWBOX_HEIGHT = 400;
-const WIDTH = 1480;
-const HEIGHT = 800;
+const WIDTH = 1656;
+const HEIGHT = 895;
 
 const FRAME = { x: 6, y: 6, width: 728, height: 388 };
 const GRID = { x: 13, y: 74, width: 714, height: 312 };

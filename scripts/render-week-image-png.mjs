@@ -7,7 +7,7 @@ const { Resvg } = require(process.env.RESVG_PACKAGE_PATH || "@resvg/resvg-js");
 
 const DEFAULT_SVG_URL =
   "https://calendar.haevelyn.workers.dev/week/image?format=svg&refresh=1";
-const DEFAULT_PNG_WIDTH = 1480; // 740px * 2x supersampling (exact 2:1 for Naver cafe_wa740)
+const DEFAULT_PNG_WIDTH = 1656; // 828px * 2x for the Naver Cafe two-column banner
 const DEFAULT_OUTPUT_PATH = "/tmp/week-schedule.png";
 const DEFAULT_METADATA_PATH = "/tmp/week-schedule.metadata.json";
 
