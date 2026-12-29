@@ -300,10 +300,8 @@ export default function MainLanding() {
     };
 
     loadBroadcastTitleHistory();
-    const timer = window.setInterval(loadBroadcastTitleHistory, 60_000);
     return () => {
       active = false;
-      window.clearInterval(timer);
     };
   }, [activeTab, today?.key]);
 
@@ -441,10 +439,8 @@ export default function MainLanding() {
       }
     };
     fetchLive();
-    const timer = setInterval(fetchLive, 30_000);
     return () => {
       active = false;
-      clearInterval(timer);
     };
   }, []);
 
