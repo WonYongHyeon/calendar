@@ -389,22 +389,14 @@ export default function MainLanding() {
     setScheduleLoading(true);
     setScheduleError(false);
 
-    const dateKeys = [scheduleDateKey, tomorrowDateKey];
-    const monthKeys = [...new Set(dateKeys.map((dateKey) => dateKey.slice(0, 7)))];
-
-    Promise.all(
-      monthKeys.map(async (monthKey) => {
-        const [year, month] = monthKey.split("-");
-        const response = await fetch(
-          `/api/schedules?year=${year}&month=${Number(month)}`,
-          { cache: "no-store" },
-        );
+    fetch(`/api/schedules/days?date=${encodeURIComponent(scheduleDateKey)}`, {
+      cache: "no-store",
+    })
+      .then((response) => {
         if (!response.ok) throw new Error("일정을 불러오지 못했습니다.");
         return response.json();
-      }),
-    )
-      .then((monthData) => {
-        const schedules = Object.assign({}, ...monthData);
+      })
+      .then((schedules) => {
         if (active) {
           setTodaySchedule(schedules[scheduleDateKey] || null);
           setTomorrowSchedule(schedules[tomorrowDateKey] || null);
