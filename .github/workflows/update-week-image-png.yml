@@ -28,7 +28,7 @@ jobs:
           mkdir -p /tmp/resvg
           npm --prefix /tmp/resvg install --no-audit --no-fund @resvg/resvg-js
 
-      - name: Render final 740px PNG from /week/image SVG
+      - name: Render final 740x300 PNG from /week/image SVG
         env:
           RESVG_PACKAGE_PATH: /tmp/resvg/node_modules/@resvg/resvg-js
           SVG_SOURCE_URL: https://calendar.haevelyn.workers.dev/week/image?format=svg&refresh=1
@@ -43,7 +43,7 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
           METADATA=$(cat /tmp/week-schedule.metadata.json)
-          npx --yes wrangler@4.151.0 kv key put week-schedule-png:v3 \
+          npx --yes wrangler@4.151.0 kv key put week-schedule-png:v4 \
             --path /tmp/week-schedule.png \
             --binding TITLE_STATE \
             --config wrangler.jsonc \

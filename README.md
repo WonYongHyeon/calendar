@@ -78,7 +78,7 @@ npm run deploy
 
 ## 네이버 카페 대문에 주간 일정표 넣기
 
-주간 일정 이미지는 네이버의 `cafe_wa740` 출력 크기인 740×400px로 만들어요. 표시 폭도 740px로 고정해 카페 HTML 영역의 폭에 따라 작아지지 않게 합니다. 카페 대문 HTML에 아래 코드를 넣어 주세요.
+주간 일정 이미지는 네이버의 `cafe_wa740` 출력 폭에 맞춰 740×300px로 만들어요. 표시 폭도 740px로 고정해 카페 HTML 영역의 폭에 따라 작아지지 않게 합니다. 카페 대문 HTML에 아래 코드를 넣어 주세요.
 
 ```html
 <div style="width:100%;max-width:828px;margin:0 auto;background:#f7f8ff;text-align:center">
@@ -92,4 +92,4 @@ npm run deploy
 </div>
 ```
 
-일정표를 수정한 뒤에는 PNG 갱신 워크플로가 740×400 PNG를 Cloudflare KV에 올려요. 운영 주소가 PNG를 반환하는지 확인하려면 `/week/image?format=png`를 열고 응답의 `Content-Type`이 `image/png`인지 확인해 주세요.
+일정표를 수정한 뒤에는 PNG 갱신 워크플로가 740×300 PNG를 Cloudflare KV에 올려요. 운영 주소가 PNG를 반환하는지 확인하려면 `/week/image?format=png`를 열고 응답의 `Content-Type`이 `image/png`인지 확인해 주세요.
