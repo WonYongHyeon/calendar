@@ -2,20 +2,17 @@ import { sql } from "@vercel/postgres";
 import { NextResponse } from "next/server";
 
 import { getCurrentAdmin } from "@/lib/admin-session";
+import { readHomeGallery, refreshHomeGalleryCache } from "@/lib/home-gallery-cache";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export async function GET() {
   try {
-    const { rows } = await sql`
-      SELECT image_url, post_url, registered_at
-      FROM home_gallery_items
-      ORDER BY registered_at DESC;
-    `;
+    const items = await readHomeGallery();
 
     return NextResponse.json(
-      { items: rows },
+      { items },
       { headers: { "Cache-Control": "no-store" } },
     );
   } catch (error) {
@@ -65,6 +62,8 @@ export async function POST(request) {
       VALUES (${imageUrl}, ${postUrl})
       RETURNING image_url, post_url, registered_at;
     `;
+
+    await refreshHomeGalleryCache();
 
     return NextResponse.json({ item: rows[0] }, { status: 201 });
   } catch (error) {

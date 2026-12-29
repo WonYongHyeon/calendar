@@ -1,4 +1,4 @@
-import { sql } from "@vercel/postgres";
+import { readHomeGallery } from "@/lib/home-gallery-cache";
 import { NextResponse } from "next/server";
 
 export const runtime = "nodejs";
@@ -6,15 +6,11 @@ export const dynamic = "force-dynamic";
 
 export async function GET() {
   try {
-    const { rows } = await sql`
-      SELECT image_url, post_url, registered_at
-      FROM home_gallery_items
-      ORDER BY RANDOM()
-      LIMIT 1;
-    `;
+    const items = await readHomeGallery();
+    const item = items.length ? items[Math.floor(Math.random() * items.length)] : null;
 
     return NextResponse.json(
-      { item: rows[0] ?? null },
+      { item },
       { headers: { "Cache-Control": "no-store" } },
     );
   } catch (error) {
